@@ -246,16 +246,21 @@ function setG(g){keep();cb.g=cb.g===g?'':g;save();det(cb.id);render()}
 function hq(i,e){S.quotes[i].h=!S.quotes[i].h;save();render();if(S.quotes[i].h)pop()}
 
 function gLogin(){
-  if(!mtrInitGoogle()){alert('Google sign-in is still loading. Please try again in a moment.');return}
-  google.accounts.id.prompt(notification=>{
-    if(notification.isNotDisplayed()||notification.isSkippedMoment()){
-      const host=document.createElement('div');
-      host.style.cssText='position:fixed;inset:0;z-index:100;background:#0006;display:grid;place-items:center;padding:24px';
-      host.innerHTML='<div style="background:var(--card);color:var(--ink);padding:22px;border-radius:20px;width:min(360px,100%);text-align:center"><h3 style="font:700 25px Cormorant Garamond">Continue with Google</h3><p style="margin:8px 0 16px;font-size:13px;color:var(--mute)">Choose your Google account to sync your reading journal across devices.</p><div id="mtr-google-button"></div><button class="btn s g" style="margin-top:14px" onclick="this.closest('div[style*=fixed]').remove()">Cancel</button></div>';
-      document.body.append(host);
-      google.accounts.id.renderButton(document.getElementById('mtr-google-button'),{theme:'outline',size:'large',shape:'pill',text:'continue_with'});
-    }
-  });
+  if(!mtrInitGoogle()){
+    alert('Google sign-in belum siap. Tunggu beberapa saat dan tekan sekali lagi.');
+    return;
+  }
+  const old=document.getElementById('mtr-google-login-modal');
+  if(old)old.remove();
+  const host=document.createElement('div');
+  host.id='mtr-google-login-modal';
+  host.style.cssText='position:fixed;inset:0;z-index:10000;background:#0006;display:grid;place-items:center;padding:24px';
+  host.innerHTML='<div style="background:var(--card);color:var(--ink);padding:22px;border-radius:20px;width:min(360px,100%);text-align:center;box-shadow:0 12px 40px #0003"><h3 style="font:700 25px Cormorant Garamond">Continue with Google</h3><p style="margin:8px 0 16px;font-size:13px;color:var(--mute)">Choose your Google account to sync your reading journal across devices.</p><div id="mtr-google-button" style="display:flex;justify-content:center;min-height:42px"></div><button class="btn s g" style="margin-top:14px" onclick="document.getElementById(\'mtr-google-login-modal\').remove()">Cancel</button></div>';
+  host.addEventListener('click',e=>{if(e.target===host)host.remove()});
+  document.body.append(host);
+  try{
+    google.accounts.id.renderButton(document.getElementById('mtr-google-button'),{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:260});
+  }catch(e){host.remove();alert('Google sign-in gagal dimuatkan: '+e.message)}
 }
 function setg(){sheet(`<h3 style="font-size:26px">Settings</h3>
 <details open><summary>${ic('book',22)} Quick guide</summary><ol><li>On Shelf, tap + Add book and pick To Be Read, Reading or Finished. The To buy tab is your wishlist.</li><li>Tap a spine to rate, review or move the book to another shelf.</li><li>Drag the page slider on Home, then tap Lock my page to bookmark where you stopped. Locking the last page moves it to Finished.</li><li>Sneaking a few minutes? Use the stolen-moment timer.</li><li>Save favourite lines in Quotes and set your yearly goal in Me.</li></ol></details>
