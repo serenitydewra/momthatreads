@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mom That Reads"><meta name="theme-color" content="#faf5ee">
+<title>Mom That Reads</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="application-name" content="Mom That Reads">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Nunito:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf5ee;--card:#fffdf9;--ink:#4a3428;--mute:#8d7a6c;--pink:#e3b5b0;--sage:#a9b99a;--butter:#f1dfa6;--line:#eadfd2;--slot:#f4ddcb;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='%23a8837a' stroke-opacity='.2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(-12 38 38)'%3E%3Crect x='24' y='20' width='28' height='36' rx='3'/%3E%3Cpath d='M30 20v36M38 30h9M38 36h7'/%3E%3C/g%3E%3Cg transform='translate(104 22) rotate(25)'%3E%3Cpath d='M0 30V0M0 22c-9 0-12-6-12-12 9 0 12 5 12 12zM0 12C0 4 6 0 14 1c0 8-5 12-14 11z'/%3E%3C/g%3E%3Cpath d='M120 118c-9-6-11-12-11-15a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 4-3 9-11 15z'/%3E%3Cpath d='M18 112c6-3 12-3 18 1 6-4 12-4 18-1v22c-6-3-12-3-18 1-6-4-12-4-18-1zM36 113v22'/%3E%3Ccircle cx='86' cy='80' r='2'/%3E%3Ccircle cx='142' cy='62' r='2'/%3E%3Ccircle cx='82' cy='142' r='2'/%3E%3C/svg%3E");box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241c18;--card:#2f2520;--ink:#f3e8dc;--mute:#b5a393;--line:#41342d;--slot:#3b2f29}}
+:root[data-theme="dark"]{--bg:#241c18;--card:#2f2520;--ink:#f3e8dc;--mute:#b5a393;--line:#41342d;--slot:#3b2f29}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Nunito,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#cover{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:var(--bg);transition:transform .9s cubic-bezier(.7,0,.3,1),opacity .9s}
+#cover.go{transform:translateY(-100%);opacity:0;pointer-events:none}
+#cover h1{font-size:clamp(40px,11vw,68px);line-height:1}
+#cover i{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--mute)}
+.bk{position:absolute;bottom:-60px;font-size:34px;opacity:.18;animation:fl linear infinite}
+@keyframes fl{to{transform:translateY(-110vh) rotate(25deg)}}
+input,textarea,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;width:100%}
+.btn{background:var(--ink);color:var(--bg);padding:12px 26px;border-radius:99px;font-weight:700;transition:transform .2s}
+.btn:active{transform:scale(.95)}.btn.s{padding:8px 16px;font-size:13px}.btn.g{background:var(--line);color:var(--ink)}
+#app{max-width:640px;margin:0 auto;padding:18px 18px 110px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+header h2{font-size:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px;animation:up .5s both}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+.row{display:flex;gap:12px;align-items:center}.sp{justify-content:space-between}
+.mute{color:var(--mute);font-size:13px}
+.big{font:700 34px 'Cormorant Garamond',serif}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px;display:flex;gap:2px;box-shadow:0 8px 30px #0002;z-index:10}
+nav button{padding:9px 11px;border-radius:99px;font-size:12px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:0}
+nav button b{display:block;line-height:0;margin-bottom:3px}nav button.on{background:var(--butter);color:#4a3428}
+.shelf{display:flex;align-items:flex-end;gap:5px;padding:14px 12px 0;border-bottom:10px solid #b58f73;border-radius:6px;overflow-x:auto;min-height:170px;margin-bottom:18px}
+.sp1{flex:none;width:34px;border-radius:5px 5px 0 0;writing-mode:vertical-rl;text-align:center;padding:8px 0;font:700 13px 'Cormorant Garamond',serif;color:#3b2a20;transition:transform .3s;max-height:150px;overflow:hidden;white-space:nowrap}
+.sp1:hover,.sp1:active{transform:translateY(-14px) rotate(-3deg)}
+.seg{display:flex;background:var(--line);border-radius:99px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;padding:8px 2px;border-radius:99px;font-weight:700;font-size:12px;color:var(--mute)}.seg .on{background:var(--card);color:var(--ink)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--sage);border-radius:9px;transition:width .5s}
+input[type=range]{padding:0;accent-color:#c98d86;border:0;background:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;gap:6px;align-items:center;padding:7px 13px;border-radius:99px;background:var(--line);font-size:13px;font-weight:600}.chip.on{background:var(--butter);color:#4a3428}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.cal i{aspect-ratio:1;border-radius:8px;background:var(--line)}
+.stars button{font-size:26px;color:var(--line);transition:transform .2s}.stars .on{color:#e0b341}.stars button:active{transform:scale(1.4)}
+#sheet{position:fixed;inset:0;background:#0006;z-index:30;display:none;align-items:flex-end;justify-content:center}
+#sheet.show{display:flex}
+#sheet>div{background:var(--bg);width:100%;max-width:640px;border-radius:28px 28px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));max-height:88vh;overflow:auto;animation:up .35s both;display:grid;gap:12px}
+.q{font:italic 500 21px/1.35 'Cormorant Garamond',serif}
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px}summary{font-weight:700;cursor:pointer;display:flex;gap:8px;align-items:center}details ol{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:14px}details li{margin-bottom:4px}
+.rib{position:absolute;top:-2px;right:18px;width:46px;padding:12px 0 20px;text-align:center;background:var(--pink);color:#4a3428;font:700 12px Nunito;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);animation:drop .6s both}@keyframes drop{from{transform:translateY(-40px)}}
+.wish{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:32px 18px 20px;margin-top:14px;animation:up .5s both}
+.tape{position:absolute;top:-12px;left:50%;width:96px;height:24px;background:var(--butter);opacity:.85;transform:translateX(-50%) rotate(-3deg);border-radius:3px}
+.wi{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1.5px dashed var(--line);animation:up .4s both}
+.ck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--pink);display:grid;place-items:center;font-weight:700;color:#fff;transition:all .25s}.dn .ck{background:var(--sage);border-color:var(--sage);transform:scale(1.12)}
+.wt{font-size:20px;transition:opacity .3s}.dn .wt{text-decoration:line-through;opacity:.5}
+.up{position:relative;display:grid;place-items:center;width:112px;aspect-ratio:2/3;margin:0 auto;border-radius:6px 12px 12px 6px;border:2px dashed var(--pink);background:var(--card);overflow:hidden;cursor:pointer;text-align:center;color:var(--mute);font-size:12px}.up img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bkc{position:relative;width:100%;aspect-ratio:2/3;border-radius:3px 9px 9px 3px;overflow:hidden;box-shadow:-3px 3px 0 var(--line),0 6px 12px #0002;display:grid;place-content:center;text-align:center;padding:6px;color:#3b2a20}.bkc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bkc::after{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(90deg,#0003,transparent)}
+.fg{display:grid;grid-template-columns:repeat(3,1fr);row-gap:22px}.fb{padding:6px 9px 8px;border-bottom:9px solid #c7a58a;display:block;width:100%}.fb:active{transform:translateY(-4px)}.fs{color:#e0b341;font-size:12px;text-align:center;margin-top:8px;height:16px}
+@media (min-width:520px){.fg{grid-template-columns:repeat(4,1fr)}}
+.qc{position:relative;border-radius:18px;padding:30px 20px 16px;margin-bottom:20px;transform:rotate(var(--r));border:1px solid var(--line);animation:up .5s both}.qc .tp,.cc .tp{position:absolute;top:-9px;left:50%;width:70px;height:18px;background:var(--butter);opacity:.85;transform:translateX(-50%) rotate(-2deg);border-radius:3px}.qm{position:absolute;top:-4px;left:14px;font:700 80px/1 'Cormorant Garamond',serif;color:var(--pink);opacity:.75}.qc .q{padding-top:12px}.qd{border:2px dashed var(--pink);border-radius:20px;padding:16px;margin-bottom:26px;background:var(--card)}
+.mb{display:flex;gap:6px;align-items:flex-end;height:100px}.mb>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}.mb i{display:block;width:100%;border-radius:6px 6px 3px 3px;transition:height .5s}.mb span{font-size:11px;color:var(--mute)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--pat);background-size:160px;pointer-events:none}
+#cover{background-image:var(--pat);background-size:160px}
+.case{padding:18px 6px 0;background:var(--wall);border-radius:22px}.rw{display:grid;grid-template-columns:repeat(var(--c,4),1fr);gap:10px;align-items:end;padding:0 12px}
+.bs{display:block;width:100%;transition:transform .25s}.bs:active{transform:translateY(-6px)}
+.sl{display:block;width:100%;aspect-ratio:2/3;border-radius:4px 9px 9px 4px;background:var(--sl,var(--slot))}
+.dc{display:flex;align-items:flex-end}
+.plank{position:relative;height:14px;margin:0 0 38px;border-radius:3px;background:repeating-linear-gradient(90deg,#0000 0 38px,#0001 38px 40px),linear-gradient(#a8774f,#7d5136);box-shadow:0 7px 9px -5px #0004}
+.plank::before,.plank::after{content:"";position:absolute;top:100%;width:16px;height:17px;background:#8a5a3b;border-radius:0 0 5px 5px}.plank::before{left:9%}.plank::after{right:9%}
+.rb{position:relative;isolation:isolate;margin:20px 22px 4px;padding:13px 10px;background:var(--ac,#b08f78);color:#3b2a20;text-align:center;font:700 26px 'Cormorant Garamond',serif}
+.rb::before,.rb::after{content:"";position:absolute;top:12px;bottom:-12px;width:44px;background:var(--ac,#9a7a64);filter:brightness(.82);z-index:-1}
+.rb::before{left:-30px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,22px 50%)}.rb::after{right:-30px;clip-path:polygon(0 0,100% 0,calc(100% - 22px) 50%,100% 100%,0 100%)}
+.hw{font:600 32px Caveat,cursive;text-align:center;margin:12px 0 22px}
+.bd{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);background:#fff4ea;color:#4a3428;font:700 10px Nunito;padding:2px 7px;border-radius:99px;white-space:nowrap;box-shadow:0 1px 3px #0003;z-index:2}.pb{position:absolute;left:0;bottom:0;height:5px;background:var(--sage);z-index:2}
+.th-now{--ac:#8fa883;--sl:rgba(143,168,131,.34);--wall:rgba(143,168,131,.13)}.th-tbr{--ac:#a898c4;--sl:rgba(168,152,196,.34);--wall:rgba(168,152,196,.13)}.th-done{--ac:#e0a0a8;--sl:rgba(224,160,168,.36);--wall:rgba(224,160,168,.13)}.th-buy{--ac:#e8cf86}
+.seg .on[class*="th-"]{background:var(--ac);color:#3b2a20}
+#cv{animation:flt 4s ease-in-out infinite}@keyframes flt{50%{transform:translateY(-8px)}}
+.cg{display:grid;grid-template-columns:repeat(2,1fr);gap:26px 16px;padding-top:12px}
+.cc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:30px 12px 14px;text-align:center;transform:rotate(var(--r));animation:up .5s both}.cc .x{position:absolute;top:8px;right:10px}
+.av{width:92px;height:92px;border-radius:50%;margin:0 auto 10px;border:3px solid var(--pink);overflow:hidden;display:grid;place-items:center;background:var(--slot)}.av img{width:100%;height:100%;object-fit:cover}
+.cn{font-size:21px;line-height:1.1}.lv{display:flex;justify-content:center;margin-top:6px}.lv button{padding:2px}
+:root{--z:1}
+@media (min-width:700px){:root{--z:1.2}#app,nav,#sheet>div,.wc,#cover>:not(#bks){zoom:var(--z)}#app{max-width:1000px;padding:30px 30px 130px}#sheet>div{max-height:calc(88vh/var(--z))}.cg{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1100px){:root{--z:1.3}}
+@media (min-width:900px) and (orientation:landscape){body{padding-left:calc(84px*var(--z))}nav{left:0;top:0;bottom:0;transform:none;width:84px;border-radius:0 28px 28px 0;flex-direction:column;justify-content:center;gap:10px;padding:14px 8px;padding-left:calc(8px + env(safe-area-inset-left,0px))}nav button{padding:12px 4px;border-radius:20px}#app{max-width:1200px;padding-bottom:50px}.cols{column-count:2;column-gap:24px}.cols>header,.cols>.seg,.cols>.cg{column-span:all}.cols>h3{break-after:avoid}.cols .card,.cols .qc,.cols .qd,.cols .wish{break-inside:avoid}.cg{grid-template-columns:repeat(4,1fr)}}
+.xg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-bottom:6px}.xt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:12px;line-height:1.2;transition:transform .2s}.xt:active{transform:scale(.95)}
+.st{stroke-dasharray:16;animation:stm 2.6s ease-in-out infinite}@keyframes stm{0%{stroke-dashoffset:16;opacity:0}50%{opacity:1}100%{stroke-dashoffset:-16;opacity:0}}
+#wr{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#3b2a20}.wc{animation:up .6s both;display:grid;gap:6px;justify-items:center;max-width:420px}.wk{font:700 78px/1 'Cormorant Garamond',serif}.wtt{font:700 34px/1.1 'Cormorant Garamond',serif}.wn{font:700 120px/1 'Cormorant Garamond',serif}.wm{font-size:16px;opacity:.8}.wp{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:16px;right:60px;display:flex;gap:5px}.wp i{flex:1;height:4px;border-radius:4px;background:#3b2a2033}.wp i.on{background:#3b2a20}.wx{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:14px;font-size:22px;padding:8px}
+.tk{display:flex;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:12px;cursor:pointer;animation:up .4s both}.tk .dt{flex:none;width:80px;background:var(--butter);color:#3b2a20;display:grid;place-content:center;text-align:center;border-right:2px dashed var(--line);font-weight:700}.tk .dt b{font:700 34px/1 'Cormorant Garamond',serif}
+.tb{display:flex;justify-content:flex-end;gap:16px;margin:-2px 0 4px}.cols .tk{break-inside:avoid}
+.pop{position:fixed;font-size:26px;pointer-events:none;z-index:40;animation:pp 1.4s ease-out forwards}
+@keyframes pp{to{transform:translate(var(--x),-240px) rotate(200deg);opacity:0}}
+.timer{font:700 44px 'Cormorant Garamond',serif;letter-spacing:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+#accessGate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(145deg,#faf5ee,#f4e4df 55%,#e9eee3);font-family:Nunito, sans-serif;color:#4a3428}
+#accessGate .gate-card{width:min(100%,370px);padding:32px 25px;text-align:center;background:rgba(255,253,249,.96);border:1px solid #eadfd2;border-radius:28px;box-shadow:0 18px 55px #6e514522}
+#accessGate .gate-icon{width:76px;height:76px;object-fit:contain;margin:0 auto 12px}
+#accessGate h2{font:700 34px 'Cormorant Garamond',serif;margin:5px 0}
+#accessGate p{font-size:14px;color:#8d7a6c;margin:6px 0 20px}
+#accessGate input{width:100%;box-sizing:border-box;padding:14px 16px;border:1px solid #eadfd2;border-radius:14px;background:#fffdf9;color:#4a3428;font:600 16px Nunito;text-align:center;outline:none}
+#accessGate button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:#a9b99a;color:#344333;font:700 15px Nunito;cursor:pointer}
+#accessGate .gate-error{min-height:20px;margin-top:10px;color:#b65e5e;font-size:13px}
+body.access-locked>#cover,body.access-locked>#app,body.access-locked>#nav,body.access-locked>#sheet{visibility:hidden}
+</style>
+</head><body class="access-locked">
+<div id="accessGate">
+ <div class="gate-card">
+  <img class="gate-icon" src="./icon-192.png" alt="">
+  <h2>Mom That Reads</h2>
+  <p>Your little reading corner is waiting.</p>
+  <form id="accessForm">
+   <input id="accessPassword" type="password" placeholder="Enter access password" autocomplete="current-password" required>
+   <button type="submit">Unlock my library</button>
+   <div class="gate-error" id="accessError" role="status" aria-live="polite"></div>
+  </form>
+ </div>
+</div>
+
+<div id="cover">
+<div id="bks"></div>
+<div id="cv"></div>
+<h1>Mom That<br>Reads</h1>
+<i>Your little reading corner.</i>
+<input id="nm" placeholder="What should I call you, mama?" style="max-width:280px;text-align:center">
+<button class="btn" onclick="openApp()">Open my corner</button>
+<button class="btn g" onclick="gLogin()" style="display:flex;gap:10px;align-items:center"><b style="font:700 18px Nunito;color:#4285F4">G</b> Continue with Google</button>
+<button class="btn s g" style="position:absolute;top:calc(16px + env(safe-area-inset-top,0px));right:16px;display:flex;gap:6px;align-items:center" onclick="setg()"><span data-ic="gear" data-s="16"></span>Settings</button>
+</div>
+<div id="app" hidden></div>
+<nav id="nav" hidden></nav>
+<div id="sheet" onclick="if(event.target==this)closeS()"><div id="sb"></div></div>
+<script>
+const $=s=>document.querySelector(s),esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const O='#a8837a',P='#f6c9cf',G='#b9d1b0',Y='#f8e3a3',C='#fff4ea',BL='#c6d8ec';
+const SH={
+home:()=>`<path d="M34 15V9h5v14" fill="${Y}"/><rect x="10" y="21" width="28" height="19" rx="3" fill="${C}"/><path d="M5 24 24 8l19 16z" fill="${P}"/><rect x="20" y="28" width="8" height="12" rx="3.5" fill="${G}"/>`,
+shelf:()=>`<rect x="6" y="13" width="9" height="27" rx="2.5" fill="${P}"/><rect x="16" y="8" width="9" height="32" rx="2.5" fill="${G}"/><path d="M27 17l8-2.5 6 24-8 2.5z" fill="${Y}"/><path d="M9 19h3M19 15h3M4 42h40"/>`,
+clock:()=>`<circle cx="9" cy="10" r="4" fill="${P}"/><circle cx="39" cy="10" r="4" fill="${P}"/><circle cx="24" cy="27" r="15" fill="${C}"/><path d="M24 18v9l6 4"/>`,
+quote:()=>`<path d="M8 12a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H23l-9 8v-8h-2a4 4 0 0 1-4-4z" fill="${P}"/><path d="M17 20h5v5c0 3-2 5-5 6M27 20h5v5c0 3-2 5-5 6" fill="none"/>`,
+flower:()=>`<g fill="${P}"><circle cx="24" cy="14" r="7.5"/><circle cx="33.5" cy="21" r="7.5"/><circle cx="30" cy="32" r="7.5"/><circle cx="18" cy="32" r="7.5"/><circle cx="14.5" cy="21" r="7.5"/></g><circle cx="24" cy="24" r="5.5" fill="${Y}"/>`,
+gear:()=>`<circle cx="24" cy="24" r="15" stroke-width="6" stroke-dasharray="5.6 5.6"/><circle cx="24" cy="24" r="12" fill="${G}"/><circle cx="24" cy="24" r="4.5" fill="${C}"/>`,
+book:c=>`<rect x="9" y="6" width="28" height="36" rx="4" fill="${c||P}"/><path d="M15 6v36"/><path d="M26 32c-6-4-7-8-7-10a3.5 3.5 0 0 1 7-1 3.5 3.5 0 0 1 7 1c0 2-1 6-7 10z" fill="${C}"/>`,
+heart:c=>`<path d="M24 41C10 31 7 22 7 17a8.5 8.5 0 0 1 17-2 8.5 8.5 0 0 1 17 2c0 5-3 14-17 24z" fill="${c||P}"/>`,
+star:()=>`<path d="M24 6l5.5 11.5 12.5 1.7-9.2 8.7 2.3 12.4L24 34.3 12.9 40.3l2.3-12.4L6 19.2l12.5-1.7z" fill="${Y}"/>`,
+leaf:()=>`<path d="M24 42V25"/><path d="M24 29C14 29 10 22 11 14c8-1 13 4 13 15z" fill="${G}"/><path d="M24 25c0-8 5-12 13-11 1 8-4 13-13 11z" fill="${G}"/>`,
+bookmark:()=>`<path d="M12 6h24v36L24 33 12 42z" fill="${P}"/><path d="M19 14h10"/>`,
+basket:()=>`<circle cx="31" cy="10" r="3"/><circle cx="38" cy="5" r="2"/><path d="M9 21h30l-3 19a3 3 0 0 1-3 2H15a3 3 0 0 1-3-2z" fill="${P}"/><rect x="6" y="15" width="36" height="8" rx="3" fill="${C}"/><path d="M18 27v12M24 27v12M30 27v12"/>`,
+moon:()=>`<path d="M30 7a17 17 0 1 0 11 27A15 15 0 0 1 30 7z" fill="${Y}"/><circle cx="38" cy="14" r="2" fill="${P}"/>`,
+bag:()=>`<path d="M18 13V9a6 6 0 0 1 12 0v4"/><rect x="10" y="12" width="28" height="30" rx="9" fill="${G}"/><rect x="15" y="27" width="18" height="11" rx="4" fill="${C}"/><path d="M20 31h8"/>`,
+bottle:()=>`<path d="M21 11c0-5 1-7 3-7s3 2 3 7z" fill="${Y}"/><rect x="15" y="16" width="18" height="26" rx="6" fill="${C}"/><path d="M16 16c0-4 2-6 8-6s8 2 8 6z" fill="${P}"/><path d="M15 27h6M15 34h6"/>`,
+bubbles:()=>`<circle cx="18" cy="30" r="11" fill="${BL}"/><circle cx="33" cy="19" r="8" fill="${P}"/><circle cx="32" cy="36" r="5" fill="${Y}"/><path d="M12 28a6 6 0 0 1 4-4"/>`,
+cup:()=>`<path d="M35 24h3a5 5 0 0 1 0 10h-4"/><path d="M9 20h26v10a11 11 0 0 1-11 11h-4A11 11 0 0 1 9 30z" fill="${P}"/><path d="M17 6c-2 3 2 4 0 8M25 6c-2 3 2 4 0 8"/>`};
+const ic=(n,z=24,c)=>`<svg width="${z}" height="${z}" viewBox="0 0 48 48" fill="none" stroke="${O}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex:none">${SH[n](c)}</svg>`;
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic,+e.dataset.s));
+const CL=['#d9a5a0','#a9b99a','#e9d49a','#b9a7c7','#9fbad0','#c9a58a'];
+const MO=['Nap time','School run','Midnight feed','Bath time','Quiet coffee'],MI=['moon','bag','bottle','bubbles','cup'];
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let S=null;try{S=JSON.parse(localStorage.getItem('mtr1'))}catch(e){}
+S=S||{name:'',goal:12,books:[{id:1,t:'Little Women',a:'Louisa May Alcott',p:449,r:280,st:'now',rate:0,rev:'',g:'Fiction'},{id:2,t:'Pride and Prejudice',a:'Jane Austen',p:432,r:0,st:'tbr',rate:0,rev:'',g:'Romance'},{id:3,t:'Anne of Green Gables',a:'L. M. Montgomery',p:320,r:320,st:'done',rate:5,rev:'Pure comfort. Anne is everything.',g:'Fiction',fd:today()}],log:{},quotes:[],mo:{}};
+S.buy=S.buy||[];S.notes=S.notes||[];S.chars=S.chars||[];S.kids=S.kids||[];S.genres=S.genres||[];S.ev=S.ev||[];S.books.filter(b=>b.st==='buy').forEach(b=>S.buy.push({id:b.id,t:b.t,n:b.a,d:0}));S.books=S.books.filter(b=>b.st!=='buy');
+let V='home',F='now',M=MO[0],tm=null,sec=0;
+const save=()=>{try{localStorage.setItem('mtr1',JSON.stringify(S))}catch(e){}};
+for(let i=0;i<9;i++){const e=document.createElement('span');e.className='bk';e.innerHTML=ic('book',40,[P,G,Y,BL][i%4]);e.style.cssText=`left:${i*11+2}%;animation-duration:${14+i*2}s;animation-delay:-${i*3}s`;$('#bks').append(e)}
+function openApp(){S.name=$('#nm').value.trim()||S.name;save();$('#cover').classList.add('go');$('#app').hidden=$('#nav').hidden=false;render()}
+if(S.name)$('#nm').value=S.name;
+function theme(){const d=document.documentElement,x=d.dataset.theme==='dark'||(!d.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);d.dataset.theme=x?'light':'dark'}
+function pop(){for(let i=0;i<14;i++){const e=document.createElement('div');e.className='pop';e.innerHTML=ic(['flower','heart','star','leaf'][i%4],30);e.style.cssText=`left:${30+Math.random()*40}%;top:60%;--x:${(Math.random()-.5)*300}px`;document.body.append(e);setTimeout(()=>e.remove(),1500)}}
+const done=()=>S.books.filter(b=>b.st==='done');
+function streak(){let n=0,d=new Date();if(!S.log[today()])d.setDate(d.getDate()-1);for(;;){const k=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);if(S.log[k]>0){n++;d.setDate(d.getDate()-1)}else return n}}
+function ring(p){const c=2*Math.PI*52;return `<svg viewBox="0 0 120 120" width="108"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="#e3b5b0" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,p))}" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1s"/></svg>`}
+function stars(n,fn){return `<div class="stars">${[1,2,3,4,5].map(i=>`<button class="${i<=n?'on':''}" onclick="${fn}(${i})">★</button>`).join('')}</div>`}
+function render(){
+const N=[['home','home','Home'],['shelf','shelf','Shelf'],['log','clock','Log'],['quotes','quote','Favs'],['events','ticket','Events'],['me','flower','Me']];
+$('#nav').innerHTML=N.map(n=>`<button class="${V===n[0]?'on':''}" onclick="V='${n[0]}';render();scrollTo(0,0)"><b>${ic(n[1],28)}</b>${n[2]}</button>`).join('');
+const h=new Date().getHours(),g=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
+const T={home:()=>{const now=S.books.filter(b=>b.st==='now'),mins=S.log[today()]||0;
+return `<header><div><div class="mute">${g}${S.name?', '+esc(S.name):''}</div><h2>Today’s little read</h2></div></header>
+<div class="card row sp"><div><div class="big">${mins} min</div><div class="mute">read today · ${streak()} day streak ${ic('flower',16)}</div></div><div style="position:relative">${ring(done().length/S.goal)}<div class="serif" style="position:absolute;inset:0;display:grid;place-items:center;font-size:24px">${done().length}/${S.goal}</div></div></div>
+<div class="card"><h3 style="font-size:22px">Stolen-moment timer</h3><div class="mute" style="margin-bottom:8px">Where are you reading right now?</div><div class="chips" style="margin-bottom:12px">${MO.map(m=>`<button class="chip ${m===M?'on':''}" onclick="M=MO[${MO.indexOf(m)}];render()">${ic(MI[MO.indexOf(m)],20)}${m}</button>`).join('')}</div>
+<div class="row sp"><div class="timer" id="tt">${fmt(sec)}</div><button class="btn" onclick="tog()">${tm?'Done ✓':'Start'}</button></div></div>
+<h3 style="font-size:22px;margin:18px 0 10px">Little extras</h3><div class="xg">${XT.map(x=>`<button class="xt" onclick="${x[2]}">${ic(x[0],38)}<span>${x[1]}</span></button>`).join('')}</div>
+<h3 style="font-size:22px;margin:18px 0 10px">Currently reading</h3>
+${now.map(b=>`<div class="card" style="position:relative;overflow:hidden"><div class="rib">${b.bm?'p.'+b.r:ic('heart',16,C)}</div><div onclick="det(${b.id})" class="row" style="padding-right:56px;align-items:flex-start;gap:14px"><div style="width:66px;flex:none">${cov(b)}</div><div><b class="serif" style="font-size:20px">${esc(b.t)}</b><div class="mute">${esc(b.a)}</div></div></div><div class="bar" style="margin:14px 0 10px"><i id="br${b.id}" style="width:${b.r/b.p*100}%"></i></div><div class="row" style="margin-bottom:12px"><span class="mute">I’m on page</span><input type="number" inputmode="numeric" id="sl${b.id}" min="0" max="${b.p}" value="${b.r}" style="width:96px;text-align:center;font:700 22px 'Cormorant Garamond',serif;padding:8px" oninput="pv(${b.id},${b.p},this.value)"><span class="mute">of ${b.p}</span></div><div class="row sp"><div class="mute" style="font-size:12px">${b.bm?ic('bookmark',14)+' locked on '+dd(b.bm):'No bookmark yet'}${b.sd?'<br>Started '+dd(b.sd):''}</div><button class="btn s" style="display:flex;gap:6px;align-items:center" onclick="lock(${b.id})">${ic('bookmark',16)}Lock my page</button></div></div>`).join('')||'<div class="card mute">Nothing on your nightstand. Pick one from your To Be Read shelf.</div>'}`},
+shelf:()=>F==='buy'?buyV():gridV(),
+log:()=>{let c='';for(let i=34;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const m=S.log[new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)]||0;c+=`<i style="${m?`background:#a9b99a;opacity:${.35+Math.min(m,60)/90}`:''}" title="${m} min"></i>`}
+const tot=Object.values(S.log).reduce((a,b)=>a+b,0);
+return `<header><h2>Reading Log</h2></header><div class="card"><div class="cal">${c}</div><div class="mute" style="margin-top:10px">Last 5 weeks. Even 5 minutes counts, mama</div></div>
+<div class="card row sp"><div><div class="big">${streak()}</div><div class="mute">day streak</div></div><div><div class="big">${tot}</div><div class="mute">total minutes</div></div><button class="btn s" onclick="addMin(10)">+10 min</button></div>
+<div class="card"><h3 style="font-size:20px;margin-bottom:8px">Where you read most</h3>${MO.map(m=>{const v=S.mo[m]||0,mx=Math.max(1,...Object.values(S.mo));return `<div class="mute" style="margin-top:8px;display:flex;gap:6px;align-items:center">${ic(MI[MO.indexOf(m)],18)}${m} · ${v}</div><div class="bar"><i style="width:${v/mx*100}%;background:var(--pink)"></i></div>`}).join('')}</div>`},
+quotes:()=>{if(QT==='c')return charV();const Z=S.quotes,tq=Z.length?Z[Math.floor(Date.now()/864e5)%Z.length]:null;
+return `<header><h2>Favourites</h2><button class="btn s" onclick="addQ()">+ Add</button></header>${qseg()}
+${tq?`<div class="qd"><div class="mute" style="display:flex;gap:6px;align-items:center;justify-content:center">${ic('star',16)} Quote of the day</div><div class="q" style="text-align:center;margin:8px 0">“${esc(tq.t)}”</div><div class="mute" style="text-align:center">${esc(tq.b)}</div></div>`:''}
+${Z.map((q,i)=>{const bk=S.books.find(b=>b.t.toLowerCase()===(q.b||'').trim().toLowerCase());return `<div class="qc" style="--r:${[-1,.8,-.6,1][i%4]}deg;background:${['#e3b5b04d','#f1dfa64d','#a9b99a4d','#b9a7c74d'][i%4]}"><i class="tp"></i><div class="qm">“</div><div class="q">${esc(q.t)}</div><div class="row sp" style="margin-top:14px"><div class="row" style="gap:10px;min-width:0">${bk?`<div style="width:34px;flex:none">${cov(bk)}</div>`:''}<span class="mute" style="font-weight:700">${esc(q.b)}${q.pg?' · p.'+esc(q.pg):''}</span></div><span class="row" style="gap:4px"><button class="btn s g" onclick="qcard(${i})">Card</button><button onclick="hq(${i},event)">${ic(q.h?'heart':'leaf',26)}</button><button class="mute" onclick="S.quotes.splice(${i},1);save();render()">✕</button></span></div></div>`}).join('')||'<div class="card mute">Save the lines that made you pause.</div>'}`},
+events:()=>evV(),
+me:()=>{const d=done(),pg=d.reduce((a,b)=>a+b.p,0),rt=d.filter(b=>b.rate),av=rt.length?(rt.reduce((a,b)=>a+b.rate,0)/rt.length).toFixed(1):'–';
+const gm={};d.forEach(b=>{if(b.g)gm[b.g]=(gm[b.g]||0)+1});const gk=Object.keys(gm).sort((a,b)=>gm[b]-gm[a]),gx=Math.max(1,...gk.map(k=>gm[k])),y=new Date().getFullYear(),mc=Array(12).fill(0);d.forEach(b=>{if(b.fd&&+b.fd.slice(0,4)===y)mc[+b.fd.slice(5,7)-1]++});const mx=Math.max(1,...mc);
+return `<header><h2>My Year in Books</h2></header><div class="card row sp"><div><div class="mute">${new Date().getFullYear()} goal</div><div class="big">${S.goal} books</div><div class="row" style="margin-top:6px"><button class="btn s g" onclick="S.goal=Math.max(1,S.goal-1);save();render()">−</button><button class="btn s g" onclick="S.goal++;save();render()">+</button></div></div><div style="position:relative">${ring(d.length/S.goal)}<div class="serif" style="position:absolute;inset:0;display:grid;place-items:center;font-size:24px">${Math.round(d.length/S.goal*100)}%</div></div></div>
+<div class="card row sp" style="text-align:center"><div><div class="big">${d.length}</div><div class="mute">finished</div></div><div><div class="big">${pg}</div><div class="mute">pages</div></div><div><div class="big">${av}</div><div class="mute">avg ★</div></div></div>
+<div class="card"><h3 style="font-size:20px;margin-bottom:10px">Books each month</h3><div class="mb">${mc.map((v,i)=>`<div><i style="height:${v?v/mx*70+8:4}px;background:${v?'var(--pink)':'var(--line)'}"></i><span>${'JFMAMJJASOND'[i]}</span></div>`).join('')}</div></div>
+<div class="card"><h3 style="font-size:20px">My taste</h3>${gk.length?gk.map(k=>`<div class="mute" style="margin-top:8px">${k} · ${gm[k]}</div><div class="bar"><i style="width:${gm[k]/gx*100}%"></i></div>`).join(''):'<div class="mute" style="margin-top:6px">Add a genre to your finished books to see your taste here.</div>'}</div>
+<div class="row sp" style="margin:22px 0 12px"><h3 style="font-size:26px">Reading diary</h3><button class="btn s" onclick="addN()">+ New note</button></div>
+${S.notes.map((n,i)=>`<div class="card"><div class="row sp"><div class="row" style="gap:8px">${ic(n.m||'heart',26)}<b class="serif" style="font-size:19px">${esc(n.b||'Just a thought')}</b></div><span class="mute">${dd(n.d)}</span></div><div style="margin:10px 0;white-space:pre-wrap">${esc(n.t)}</div><button class="mute" onclick="S.notes.splice(${i},1);save();render()">Delete</button></div>`).join('')||'<div class="card mute">Your thoughts after each chapter live here: plot twists, big feelings, cups of tea.</div>'}
+<div class="card"><h3 style="font-size:20px">Mama’s reading note</h3><div class="mute" style="margin-top:6px">${d.length>=S.goal?'You did it! Goal complete!':'Slow reading is still reading. You’re '+(S.goal-d.length)+' book'+(S.goal-d.length>1?'s':'')+' away from your goal.'}</div></div>`}};
+$('#app').innerHTML=`<div class="tb"><button onclick="goCover()" aria-label="Back to cover">${ic('stack',30)}</button><button onclick="setg()" aria-label="Settings">${ic('gear',30)}</button></div><div class="${V==='shelf'?'':'cols'}">${T[V]()}</div>`;}
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function tog(){if(tm){clearInterval(tm);tm=null;const m=Math.max(1,Math.ceil(sec/60));addMin(m);S.mo[M]=(S.mo[M]||0)+1;sec=0;save();pop()}else tm=setInterval(()=>{sec++;const e=$('#tt');if(e)e.textContent=fmt(sec)},1e3);render()}
+function addMin(m){S.log[today()]=(S.log[today()]||0)+m;save();render()}
+function pg(id,v){const b=S.books.find(x=>x.id==id);b.r=+v;if(b.r>=b.p){b.st='done';b.fd=today();pop()}save();render()}
+function sheet(h){$('#sb').innerHTML=h;$('#sheet').classList.add('show')}
+function closeS(){$('#sheet').classList.remove('show');if(NK){nstop();try{NK.a&&NK.a.close()}catch(e){}NK=null;render()}}
+function add(st){NI='';NG='';sheet(`<h3 style="font-size:24px">New book</h3><label class="up" for="a5"><span id="upl">${ic('book',34)}<div>Add cover</div></span></label><input type="file" accept="image/*" id="a5" hidden onchange="setNI(this)"><input id="a1" placeholder="Title"><input id="a2" placeholder="Author"><input id="a3" type="number" placeholder="Pages" inputmode="numeric"><div class="mute">Genre</div><div class="chips" id="gch">${gl().map(g=>`<button class="chip" onclick="selG(this,'${g}')">${g}</button>`).join('')}</div><div class="row" style="gap:8px"><input id="gn" placeholder="+ My own category"><button class="btn s" onclick="newG(0)">Add</button></div><select id="a4" onchange="dsel()"><option value="tbr">To Be Read</option><option value="now">Reading now</option><option value="done">Finished</option></select><div id="dwrap" style="display:none"><div class="mute" id="dl"></div><input id="a6" type="date"></div><button class="btn" onclick="saveB()">Add to shelf</button>`);if(st&&st!=='buy'){$('#a4').value=st;dsel()}}
+function saveB(){const t=$('#a1').value.trim();if(!t)return;S.books.push({id:Date.now(),t,a:$('#a2').value.trim(),p:+$('#a3').value||300,r:0,st:$('#a4').value,rate:0,rev:'',img:NI,g:NG,fd:$('#a4').value==='done'?($('#a6').value||today()):'',sd:$('#a4').value==='now'?($('#a6').value||today()):''});F=$('#a4').value;save();closeS();render()}
+function det(id){const b=S.books.find(x=>x.id==id);window.cb=b;
+sheet(`<label class="up" for="fi">${b.img?`<img src="${b.img}" alt="">`:`<span>${ic('book',34)}<div>Add cover</div></span>`}</label><input type="file" accept="image/*" id="fi" hidden onchange="chgI(this)"><div class="mute" style="text-align:center">tap the cover to change it</div><h3 style="font-size:26px">${esc(b.t)}</h3><div class="mute">${esc(b.a)} · ${b.p} pages</div>${stars(b.rate,'rate')}<div class="mute">Genre</div><div class="chips">${gl().map(g=>`<button class="chip ${b.g===g?'on':''}" onclick="setG('${g}')">${g}</button>`).join('')}</div><div class="row" style="gap:8px"><input id="gn" placeholder="+ My own category"><button class="btn s" onclick="newG(1)">Add</button></div>${b.st==='tbr'?'':`<div class="row" style="gap:10px"><div style="flex:1"><div class="mute">Started</div><input type="date" id="dsd" value="${b.sd||''}"></div>${b.st==='done'?`<div style="flex:1"><div class="mute">Finished</div><input type="date" id="dfd" value="${b.fd||''}"></div>`:''}</div>`}<textarea id="rv" rows="4" placeholder="Your thoughts, mama…">${esc(b.rev)}</textarea><div class="chips">${[['tbr','To Be Read'],['now','Reading'],['done','Finished ✓']].map(s=>`<button class="chip ${b.st===s[0]?'on':''}" onclick="stt('${s[0]}')">${s[1]}</button>`).join('')}</div><div class="row sp"><button class="btn" onclick="keep();save();closeS();render()">Save</button><button class="mute" onclick="S.books=S.books.filter(x=>x!=cb);save();closeS();render()">Remove</button></div>`)}
+function rate(n){keep();cb.rate=n;save();det(cb.id)}
+function stt(s){keep();cb.st=s;if(s==='now'&&!cb.sd)cb.sd=today();if(s==='done'){cb.r=cb.p;cb.fd=today();pop()}save();det(cb.id);render()}
+function bl(){return `<datalist id="bl">${S.books.map(b=>`<option value="${esc(b.t)}">`).join('')}</datalist>`}
+function addQ(){sheet(`<h3 style="font-size:24px">Favourite line</h3><textarea id="q1" rows="4" placeholder="The words that stayed with you…"></textarea><input id="q2" list="bl" placeholder="Which book?"><input id="q3" placeholder="Page (optional)" inputmode="numeric">${bl()}<button class="btn" onclick="const t=$('#q1').value.trim();if(t){S.quotes.unshift({t,b:$('#q2').value.trim(),pg:$('#q3').value.trim(),h:0});save();closeS();render()}">Save quote</button>`)}
+function addN(){NM='heart';sheet(`<h3 style="font-size:24px">New diary note</h3><textarea id="n1" rows="5" placeholder="Today I read… and I felt…"></textarea><input id="n2" list="bl" placeholder="Which book? (optional)">${bl()}<div class="chips" id="mch">${MD.map(m=>`<button class="chip ${m[0]==='heart'?'on':''}" onclick="selM(this,'${m[0]}')">${ic(m[0],20)}${m[1]}</button>`).join('')}</div><button class="btn" onclick="const t=$('#n1').value.trim();if(t){S.notes.unshift({t,b:$('#n2').value.trim(),m:NM,d:today()});save();closeS();render()}">Save note</button>`)}
+function selG(el,g){NG=g;document.querySelectorAll('#gch .chip').forEach(c=>c.classList.toggle('on',c===el))}
+function selM(el,m){NM=m;document.querySelectorAll('#mch .chip').forEach(c=>c.classList.toggle('on',c===el))}
+function setG(g){keep();cb.g=cb.g===g?'':g;save();det(cb.id);render()}
+
+function hq(i,e){S.quotes[i].h=!S.quotes[i].h;save();render();if(S.quotes[i].h)pop()}
+
+function gLogin(){/* Google sign-in hook: wired up later */}
+function setg(){sheet(`<h3 style="font-size:26px">Settings</h3>
+<details open><summary>${ic('book',22)} Quick guide</summary><ol><li>On Shelf, tap + Add book and pick To Be Read, Reading or Finished. The To buy tab is your wishlist.</li><li>Tap a spine to rate, review or move the book to another shelf.</li><li>Drag the page slider on Home, then tap Lock my page to bookmark where you stopped. Locking the last page moves it to Finished.</li><li>Sneaking a few minutes? Use the stolen-moment timer.</li><li>Save favourite lines in Quotes and set your yearly goal in Me.</li></ol></details>
+<details><summary>${ic('heart',22)} Add to Home Screen: iPhone</summary><ol><li>Open this link in Safari (not inside WhatsApp or Instagram).</li><li>Tap the Share button (square with an arrow) at the bottom.</li><li>Scroll down and tap Add to Home Screen.</li><li>Tap Add. Your Mom That Reads icon appears.</li></ol></details>
+<details><summary>${ic('star',22)} Add to Home Screen: Android</summary><ol><li>Open this link in Chrome.</li><li>Tap the ⋮ menu at the top right.</li><li>Tap Add to Home screen (or Install app).</li><li>Tap Add or Install to confirm.</li></ol></details>
+<div class="row sp"><button class="btn s g" onclick="theme()">Light / dark</button><button class="mute" onclick="rst(this)">Reset my data</button></div>`)}
+function rst(b){if(b.dataset.s){try{localStorage.removeItem('mtr1')}catch(e){}location.reload()}else{b.dataset.s=1;b.textContent='Tap again to erase everything'}}
+function pv(id,p,v){const e=$('#br'+id);if(e)e.style.width=Math.min(100,Math.max(0,+v||0)/p*100)+'%'}
+function dd(d){return new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
+function segH(){return `<div class="seg">${[['now','Reading'],['tbr','To Be Read'],['done','Finished'],['buy','To buy']].map(s=>`<button class="${F===s[0]?'on th-'+s[0]:''}" onclick="F='${s[0]}';QS='';render()">${s[1]}</button>`).join('')}</div>`}
+function lock(id){const b=S.books.find(x=>x.id==id);b.r=Math.min(b.p,Math.max(0,Math.round(+$('#sl'+id).value||0)));b.bm=today();b.sd=b.sd||today();if(b.r>=b.p){b.st='done';b.fd=today();pop()}else pop();save();render()}
+function buyV(){const B=S.buy,n=B.filter(x=>x.d).length;
+return `<header><h2>My Shelf</h2></header>${segH()}<div class="wish"><div class="tape"></div><div style="text-align:center">${ic('basket',54)}</div><h3 style="font-size:28px;text-align:center">Books I want</h3><div class="mute" style="text-align:center;margin-bottom:12px">${B.length?n+' of '+B.length+' in my basket':'Dream big, mama'}</div>${B.length?`<div class="bar"><i style="width:${n/B.length*100}%;background:var(--pink)"></i></div>`:''}
+${B.map(x=>`<div class="wi ${x.d?'dn':''}"><button class="ck" onclick="tick(${x.id})">${x.d?'✓':''}</button><div style="flex:1"><div class="serif wt">${esc(x.t)}</div>${x.n?`<div class="mute">${esc(x.n)}</div>`:''}${x.d?`<button class="mute" style="text-decoration:underline" onclick="toShelf(${x.id})">Move to To Be Read</button>`:''}</div><button class="mute" onclick="S.buy=S.buy.filter(y=>y.id!=${x.id});save();render()">✕</button></div>`).join('')}
+<div class="row" style="margin-top:16px"><input id="bt" placeholder="Book title…"><input id="bn" placeholder="Note / price" style="max-width:40%"></div><button class="btn" style="width:100%;margin-top:10px" onclick="addBuy()">+ Add to my list</button></div>`}
+function addBuy(){const t=$('#bt').value.trim();if(!t)return;S.buy.push({id:Date.now(),t,n:$('#bn').value.trim(),d:0});save();render()}
+function tick(id){const x=S.buy.find(y=>y.id==id);x.d=!x.d;save();render();if(x.d)pop()}
+function toShelf(id){const x=S.buy.find(y=>y.id==id);S.books.push({id:Date.now(),t:x.t,a:'',p:300,r:0,st:'tbr',rate:0,rev:''});S.buy=S.buy.filter(y=>y.id!=id);F='tbr';save();render()}
+let NI='',NG='',GF='',QS='',NM='',QT='q';
+const GN=['Fiction','Romance','Islamic','Self-help','Parenting','Fantasy','Mystery','Non-fiction','Other'],MD=[['heart','Loved it'],['star','Inspired'],['leaf','Calm'],['moon','Cosy'],['cup','Tea-time'],['bubbles','Giggly']];
+function pick(i,cb2){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const w=Math.min(320,im.width),h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);cb2(c.toDataURL('image/jpeg',.75))};im.src=r.result};r.readAsDataURL(f)}
+function setNI(i){pick(i,d=>{NI=d;$('#upl').innerHTML='<img src="'+d+'" alt="">'})}
+function chgI(i){pick(i,d=>{keep();cb.img=d;save();det(cb.id);render()})}
+function cov(b,x){return `<div class="bkc" style="background:${CL[b.id%6]}">${b.img?`<img src="${b.img}" alt="">`:`<div>${ic('book',34,C)}</div><div class="serif" style="font-size:12px;line-height:1.1;margin-top:4px">${esc(b.t)}</div>`}${x||''}</div>`}
+function badge(b){const d=F==='done'?b.fd:F==='now'?b.sd:'';return (d?`<span class="bd">${dd(d)}</span>`:'')+(F==='now'?`<i class="pb" style="width:${Math.round(b.r/b.p*100)}%"></i>`:'')}
+function bookcase(L,min){const cols=COLS(),n=Math.max(L.length,min),DEC=['stack','plant','mug','vase','leaners','candle'];let rows='',k=0,r=0;
+while(k<n){const dec=r%2===0,m=dec?cols-1:cols;let c='';
+for(let q=0;q<m;q++){const b=L[k];c+=b?`<button class="bs" onclick="det(${b.id})">${cov(b,badge(b))}</button>`:`<button class="sl" onclick="add(F)" aria-label="Add book"></button>`;k++}
+if(dec){const d=`<div class="dc">${dc(DEC[(r/2)%DEC.length])}</div>`;c=r%4===2?d+c:c+d}
+rows+=`<div class="rw" style="--c:${cols}">${c}</div><div class="plank"></div>`;r++}
+return `<div class="case">${rows}</div>`}
+function grH(){const all=S.books.filter(b=>b.st===F),L=all.filter(b=>(!GF||b.g===GF)&&(!QS||(b.t+' '+b.a).toLowerCase().includes(QS.toLowerCase())));
+const flt=GF||QS,y=new Date().getFullYear(),T={now:'Currently Reading',tbr:'To Be Read',done:'Finished Shelf'}[F];
+const hw=F==='done'?(flt?L.length+' book'+(L.length==1?'':'s')+' found':all.length+' / '+S.goal+' books in '+y):F==='now'?L.length+' on my nightstand':L.length+' waiting for me';
+return `<div class="rb">${T}</div><div class="hw">${hw}</div>`+bookcase(L,flt?4:F==='done'?S.goal:F==='tbr'?8:4)}
+function gridV(){const gs=[...new Set(S.books.filter(b=>b.st===F&&b.g).map(b=>b.g))];if(GF&&!gs.includes(GF))GF='';
+return `<header><h2>My Shelf</h2><button class="btn s" onclick="add(F)">+ Add book</button></header>${segH()}<input placeholder="Search title or author…" value="${esc(QS)}" oninput="QS=this.value;$('#gr').innerHTML=grH()" style="margin-bottom:10px">${gs.length?`<div class="chips" style="margin-bottom:4px"><button class="chip ${GF?'':'on'}" onclick="GF='';render()">All</button>${gs.map(g=>`<button class="chip ${GF===g?'on':''}" onclick="GF='${g}';render()">${g}</button>`).join('')}</div>`:''}<div id="gr" class="th-${F}">${grH()}</div>`}
+function dc(n){return `<svg viewBox="0 0 48 48" width="100%" preserveAspectRatio="xMidYMax meet" fill="none" stroke="${O}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block">${SH[n]()}</svg>`}
+Object.assign(SH,{
+stack:()=>`<rect x="5" y="33" width="38" height="10" rx="3" fill="${P}"/><rect x="9" y="23" width="32" height="10" rx="3" fill="${G}"/><rect x="6" y="13" width="30" height="10" rx="3" fill="${Y}"/><path d="M11 38h8M15 28h8M11 18h8"/><path d="M30 10c-3-2-4-4-4-5.5a2 2 0 0 1 4-.5 2 2 0 0 1 4 .5c0 1.5-1 3.5-4 5.5z" fill="${P}"/>`,
+plant:()=>`<path d="M24 31V11"/><path d="M24 25c-6 0-9-4-9-8 6 0 9 3 9 8z" fill="${G}"/><path d="M24 20c0-6 4-9 9-9 0 6-3 9-9 9z" fill="${G}"/><path d="M24 29c5 0 8-3 8-7-5 0-8 3-8 7z" fill="${G}"/><path d="M13 31h22l-2.5 12h-17z" fill="${BL}"/><path d="M19 31v12M24 31v12M29 31v12"/>`,
+mug:()=>`<path d="M22 25V11"/><path d="M22 19c-5 0-7-3-7-6 5 0 7 2 7 6z" fill="${G}"/><path d="M22 15c0-5 4-7 8-6 0 5-3 7-8 6z" fill="${G}"/><path d="M9 26h25v10a8 8 0 0 1-8 7h-9a8 8 0 0 1-8-7z" fill="${P}"/><path d="M34 29h3a4 4 0 0 1 0 8h-3"/><path d="M21.5 38c-4-3-5-5-5-7a3 3 0 0 1 5-1 3 3 0 0 1 5 1c0 2-1 4-5 7z" fill="${C}"/>`,
+vase:()=>`<path d="M24 26V12M24 26l-8-10M24 26l8-9"/><circle cx="24" cy="10" r="4.5" fill="${P}"/><circle cx="15" cy="14" r="4.5" fill="${P}"/><circle cx="33" cy="15" r="4.5" fill="${P}"/><path d="M19 43c-5 0-7-6-5-11 2-4 5-4 5-8h10c0 4 3 4 5 8 2 5 0 11-5 11z" fill="${Y}"/>`,
+leaners:()=>`<rect x="6" y="13" width="8" height="30" rx="2" fill="${Y}"/><rect x="15" y="8" width="8" height="35" rx="2" fill="${P}"/><rect x="24" y="15" width="8" height="28" rx="2" fill="${G}"/><rect x="34" y="14" width="8" height="29" rx="2" fill="${BL}" transform="rotate(12 38 43)"/>`,
+candle:()=>`<path d="M24 22v-4"/><path d="M24 9c3.5 3.5 3.5 6 0 8.5-3.5-2.5-3.5-5 0-8.5z" fill="${Y}"/><rect x="14" y="22" width="20" height="21" rx="5" fill="${C}"/><path d="M14 33h20"/>`});
+function dsel(){const v=$('#a4').value;$('#dwrap').style.display=v==='tbr'?'none':'block';$('#dl').textContent=v==='now'?'Date I started':'Date I finished';if(!$('#a6').value)$('#a6').value=today()}
+function keep(){cb.rev=$('#rv').value;if($('#dsd'))cb.sd=$('#dsd').value;if($('#dfd'))cb.fd=$('#dfd').value}
+const ZM=()=>innerWidth>=1100?1.3:innerWidth>=700?1.2:1,LS=()=>innerWidth>=900&&innerWidth>innerHeight;
+const COLS=()=>{const a=(innerWidth-(LS()?84*ZM():0))/ZM();return a>=800?7:a>=600?6:4};
+SH.face=()=>`<circle cx="24" cy="25" r="15" fill="${C}"/><path d="M9 24c0-10 6-15 15-15s15 5 15 15c-5-2-9-6-12-9-3 4-9 8-18 9z" fill="${P}"/><circle cx="18" cy="27" r="1.6" fill="${O}" stroke="none"/><circle cx="30" cy="27" r="1.6" fill="${O}" stroke="none"/><circle cx="14.5" cy="31.5" r="2.4" fill="${P}" stroke="none"/><circle cx="33.5" cy="31.5" r="2.4" fill="${P}" stroke="none"/><path d="M21 32c2 2 4 2 6 0"/>`;
+$('#cv').innerHTML=ic('stack',112);
+let LC=COLS();addEventListener('resize',()=>{const c=COLS();if(c!==LC){LC=c;if(!$('#app').hidden&&!$('#sheet').classList.contains('show')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))render()}});
+function qseg(){return `<div class="seg"><button class="${QT==='q'?'on':''}" onclick="QT='q';render()">Quotes</button><button class="${QT==='c'?'on':''}" onclick="QT='c';render()">Characters</button></div>`}
+function charV(){const Z=S.chars;
+return `<header><h2>Favourites</h2><button class="btn s" onclick="addC()">+ Add</button></header>${qseg()}<div class="cg">${Z.map((c,i)=>`<div class="cc" style="--r:${[-1.2,1,-.8,1.4][i%4]}deg"><i class="tp"></i><button class="mute x" onclick="S.chars.splice(${i},1);save();render()">✕</button><div class="av">${c.img?`<img src="${c.img}" alt="">`:ic('face',64)}</div><div class="serif cn">${esc(c.n)}</div><div class="mute" style="font-size:12px">${c.b?'from '+esc(c.b):'&nbsp;'}</div><div class="lv">${[1,2,3,4,5].map(h=>`<button onclick="lv(${i},${h})">${ic('heart',18,h<=c.l?'#f4a3ae':'none')}</button>`).join('')}</div>${c.w?`<div class="q" style="font-size:16px;margin-top:8px">“${esc(c.w)}”</div>`:''}</div>`).join('')||'<div class="card mute" style="grid-column:1/-1">Who stole your heart? Add your favourite characters here.</div>'}</div>`}
+function lv(i,h){const c=S.chars[i];c.l=c.l===h?h-1:h;save();render()}
+function addC(){NI='';sheet(`<h3 style="font-size:24px">Favourite character</h3><label class="up" for="a5" style="width:104px;aspect-ratio:1;border-radius:50%"><span id="upl">${ic('face',40)}<div>Add photo</div></span></label><input type="file" accept="image/*" id="a5" hidden onchange="setNI(this)"><input id="c1" placeholder="Character name"><input id="c2" list="bl" placeholder="From which book?">${bl()}<textarea id="c3" rows="3" placeholder="Why do you love them?"></textarea><button class="btn" onclick="const n=$('#c1').value.trim();if(n){S.chars.push({id:Date.now(),n,b:$('#c2').value.trim(),w:$('#c3').value.trim(),l:5,img:NI});save();closeS();render()}">Save character</button>`)}
+const XT=[['stack','Pick my next book','spin()'],['cup','Reading nook','nook()'],['moon','Bedtime stories','kids()'],['flower','Year in Books','wrap()'],['quote','Quote cards',"V='quotes';QT='q';render();scrollTo(0,0)"],['ticket','Book events','evs()']];
+let NK=null,WI=0,WS=[],QC={i:0,c:0,z:0},QB=null;
+/* pick my next book */
+function spin(){const T=S.books.filter(b=>b.st==='tbr');
+if(!T.length)return sheet(`<h3 style="font-size:24px">Pick my next book</h3><div class="mute">Your To Be Read shelf is empty. Add a few books and I’ll choose for you.</div><button class="btn" onclick="closeS()">Okay</button>`);
+sheet(`<h3 style="font-size:24px;text-align:center">Pick my next book</h3><div id="sp" style="width:150px;margin:6px auto">${cov(T[0])}</div><div class="serif" id="spt" style="text-align:center;font-size:24px">…</div><div class="row" style="justify-content:center;gap:10px"><button class="btn g" onclick="spin()">Spin again</button><button class="btn" id="spg" style="display:none">Start reading</button></div>`);
+const pk=T[Math.floor(Math.random()*T.length)];let i=0,n=0,d=60;
+const step=()=>{if(!$('#sp'))return;const b=n>=14?pk:T[i++%T.length];$('#sp').innerHTML=cov(b);$('#spt').textContent=b.t;if(n++<14)setTimeout(step,d+=14);else{pop();const g=$('#spg');g.style.display='';g.onclick=()=>{pk.st='now';pk.sd=pk.sd||today();save();closeS();F='now';V='shelf';render()}}};step()}
+/* reading nook */
+function nook(){NK={m:25,e:0,t:null,a:null,n:null,k:null,s:0};
+sheet(`<div style="text-align:center"><svg viewBox="0 0 120 120" width="150" height="150" fill="none" stroke="${O}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path class="st" d="M44 36c-6 8 6 10 0 20"/><path class="st" style="animation-delay:.8s" d="M60 30c-6 8 6 10 0 20"/><path class="st" style="animation-delay:1.6s" d="M76 36c-6 8 6 10 0 20"/><path d="M26 62h66v26a26 26 0 0 1-26 26H52a26 26 0 0 1-26-26z" fill="${P}"/><path d="M92 70h8a11 11 0 0 1 0 22h-9"/><path d="M58 98c-9-7-12-12-12-16a7 7 0 0 1 12-3 7 7 0 0 1 12 3c0 4-3 9-12 16z" fill="${C}"/></svg><div class="timer" id="nt">25:00</div><div class="mute" id="nm">Settle in, mama. This one is just for you.</div></div><div class="bar"><i id="nb" style="width:0"></i></div>
+<div class="chips" id="nmn">${[15,25,45].map(m=>`<button class="chip ${m===25?'on':''}" onclick="nset(${m},this)">${m} min</button>`).join('')}</div><div class="mute">Sound</div><div class="chips" id="nsd">${['Off','Rain','Fireplace','Waves'].map((n,i)=>`<button class="chip ${i?'':'on'}" onclick="nsound(${i},this)">${n}</button>`).join('')}</div><button class="btn" id="ng" onclick="nstart()">Start</button>`)}
+function nset(m,el){if(NK.t||NK.e)return;NK.m=m;$('#nt').textContent=fmt(m*60);document.querySelectorAll('#nmn .chip').forEach(c=>c.classList.toggle('on',c===el))}
+function nstart(){if(NK.t){clearInterval(NK.t);NK.t=null;$('#ng').textContent='Resume';return}
+if(!NK.e){$('#nb').style.width='0';$('#nm').textContent='Settle in, mama. This one is just for you.'}
+nsnd(NK.s);$('#ng').textContent='Pause';
+NK.t=setInterval(()=>{if(!$('#nt'))return;NK.e++;const L=NK.m*60-NK.e;$('#nt').textContent=fmt(Math.max(0,L));$('#nb').style.width=NK.e/(NK.m*60)*100+'%';
+if(L<=0){const m=NK.m;nstop();$('#nm').textContent=m+' quiet minutes logged. Well done, mama.';$('#ng').textContent='Again';$('#nt').textContent=fmt(m*60);pop();render()}},1e3)}
+function nstop(){if(!NK)return;clearInterval(NK.t);NK.t=null;nsnd(0);const m=Math.floor(NK.e/60);NK.e=0;if(m>=1){S.log[today()]=(S.log[today()]||0)+m;S.mo['Quiet coffee']=(S.mo['Quiet coffee']||0)+1;save()}}
+function nsound(i,el){NK.s=i;document.querySelectorAll('#nsd .chip').forEach(c=>c.classList.toggle('on',c===el));if(NK.t)nsnd(i)}
+function nsnd(i){try{if(NK.n){NK.n.forEach(n=>{try{n.stop()}catch(e){}});NK.n=null}clearInterval(NK.k);if(!i)return;
+const A=NK.a=NK.a||new(window.AudioContext||window.webkitAudioContext)(),N=A.sampleRate*2,B=A.createBuffer(1,N,A.sampleRate),D=B.getChannelData(0);let l=0;
+for(let j=0;j<N;j++){const w=Math.random()*2-1;D[j]=i===2?(l=(l+.02*w)/1.02)*3.5:w}
+const src=A.createBufferSource();src.buffer=B;src.loop=true;const f=A.createBiquadFilter(),g=A.createGain();NK.n=[src];
+if(i===1){f.type='bandpass';f.frequency.value=2500;f.Q.value=.4;g.gain.value=.5}
+if(i===2){f.type='lowpass';f.frequency.value=500;g.gain.value=.9}
+if(i===3){f.type='lowpass';f.frequency.value=700;g.gain.value=.35;const o=A.createOscillator(),og=A.createGain();o.frequency.value=.12;og.gain.value=.3;o.connect(og);og.connect(g.gain);o.start();NK.n.push(o)}
+src.connect(f);f.connect(g);g.connect(A.destination);src.start();
+if(i===2)NK.k=setInterval(()=>{const c=A.createBufferSource();c.buffer=B;const cg=A.createGain(),hf=A.createBiquadFilter();hf.type='highpass';hf.frequency.value=2000;cg.gain.setValueAtTime(.7,A.currentTime);cg.gain.exponentialRampToValueAtTime(.001,A.currentTime+.05);c.connect(hf);hf.connect(cg);cg.connect(A.destination);c.start(0,Math.random());c.stop(A.currentTime+.06)},450)}catch(e){}}
+/* bedtime stories */
+function kst(){const set=new Set(S.kids.map(k=>k.d));let n=0,d=new Date();if(!set.has(today()))d.setDate(d.getDate()-1);for(;;){const k=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);if(set.has(k)){n++;d.setDate(d.getDate()-1)}else return n}}
+function kids(){const set=new Set(S.kids.map(k=>k.d)),ch=[...new Set(S.kids.map(k=>k.c).filter(Boolean))];let dots='';
+for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);dots+=`<i style="display:block;width:18px;height:18px;border-radius:50%;background:${set.has(k)?'var(--sage)':'var(--line)'}"></i>`}
+sheet(`<div style="text-align:center">${ic('moon',64)}<h3 style="font-size:26px">Bedtime stories</h3><div class="big">${kst()} night streak</div><div class="mute">${S.kids.length} stories read aloud so far</div></div><div class="row" style="justify-content:center;gap:5px;flex-wrap:wrap">${dots}</div><input id="k1" list="bl" placeholder="Tonight’s story">${bl()}<input id="k2" list="kl" placeholder="Who’s listening? (optional)"><datalist id="kl">${ch.map(c=>`<option value="${esc(c)}">`).join('')}</datalist><button class="btn" onclick="addK()">Log tonight’s story</button>${S.kids.slice(0,8).map((k,i)=>`<div class="row sp" style="border-bottom:1.5px dashed var(--line);padding:8px 0"><div><b class="serif" style="font-size:18px">${esc(k.b)}</b><div class="mute">${dd(k.d)}${k.c?' · '+esc(k.c):''}</div></div><button class="mute" onclick="S.kids.splice(${i},1);save();kids()">✕</button></div>`).join('')}`)}
+function addK(){const b=$('#k1').value.trim();if(!b)return;S.kids.unshift({d:today(),b,c:$('#k2').value.trim()});save();kids();pop()}
+/* year in books */
+function wrap(){const y=new Date().getFullYear(),d=done(),pgs=d.reduce((a,b)=>a+b.p,0),mins=Object.values(S.log).reduce((a,b)=>a+b,0),gm={};d.forEach(b=>{if(b.g)gm[b.g]=(gm[b.g]||0)+1});
+const tg=Object.keys(gm).sort((a,b)=>gm[b]-gm[a])[0],fav=[...d].sort((a,b)=>b.rate-a.rate)[0],mc=Array(12).fill(0);d.forEach(b=>{if(b.fd&&+b.fd.slice(0,4)===y)mc[+b.fd.slice(5,7)-1]++});
+const mx=Math.max(...mc),MN=['January','February','March','April','May','June','July','August','September','October','November','December'],ch=[...S.chars].sort((a,b)=>(b.l||0)-(a.l||0))[0];
+WS=[['#f6d5d8',`${ic('stack',110)}<div class="wk">${y}</div><div class="wtt">Your year in books</div><div class="wm">Tap to begin</div>`],
+['#dbe6d2',`<div class="wm">This year you finished</div><div class="wn">${d.length}</div><div class="wtt">book${d.length==1?'':'s'}</div><div class="wm">${pgs} pages turned${mins?' · '+mins+' quiet minutes':''}</div>`]];
+if(tg)WS.push(['#f8ecc4',`<div class="wm">Your favourite genre</div><div class="wtt" style="font-size:44px">${tg}</div><div class="wm">${gm[tg]} of your finished books</div>`]);
+if(fav)WS.push(['#e6def0',`<div class="wm">Top of your shelf</div><div style="width:150px;margin:14px auto">${cov(fav)}</div><div class="wtt">${esc(fav.t)}</div><div style="color:#e0b341;font-size:24px">${'★'.repeat(fav.rate)}</div>`]);
+if(mx>0)WS.push(['#f6d5d8',`<div class="wm">Your busiest month</div><div class="wtt" style="font-size:46px">${MN[mc.indexOf(mx)]}</div><div class="wm">${mx} book${mx==1?'':'s'} finished</div>`]);
+if(ch)WS.push(['#dbe6d2',`<div class="wm">The character you loved most</div><div class="av" style="width:130px;height:130px;margin:14px auto">${ch.img?`<img src="${ch.img}" alt="">`:ic('face',90)}</div><div class="wtt">${esc(ch.n)}</div><div class="wm">${ch.b?'from '+esc(ch.b):''}</div>`]);
+WS.push(['#f8ecc4',`${ic('flower',100)}<div class="wtt">Keep reading, mama</div><div class="wm">${d.length} of ${S.goal} books toward your ${y} goal</div><div style="margin-top:20px"><button class="btn" onclick="wclose(event)">Close</button></div>`]);
+WI=0;wshow()}
+function wshow(){let e=$('#wr');if(!e){e=document.createElement('div');e.id='wr';e.onclick=ev=>{if(ev.target.closest('button'))return;if(ev.clientX<innerWidth/3)WI=Math.max(0,WI-1);else WI=Math.min(WS.length-1,WI+1);wshow()};document.body.append(e)}
+e.style.background=WS[WI][0];e.innerHTML=`<div class="wp">${WS.map((_,i)=>`<i class="${i<=WI?'on':''}"></i>`).join('')}</div><button class="wx" onclick="wclose(event)">✕</button><div class="wc">${WS[WI][1]}</div>`}
+function wclose(ev){ev.stopPropagation();const e=$('#wr');if(e)e.remove()}
+/* quote cards */
+function qcard(i){QC={i,c:0,z:0};sheet(`<h3 style="font-size:24px">Quote card</h3><img id="qimg" style="width:100%;max-height:52vh;object-fit:contain;border-radius:14px" alt=""><div class="chips">${['Rose','Sage','Butter','Lilac'].map((n,j)=>`<button class="chip ${j?'':'on'}" onclick="qset('c',${j},this)">${n}</button>`).join('')}</div><div class="chips"><button class="chip on" onclick="qset('z',0,this)">Post</button><button class="chip" onclick="qset('z',1,this)">Story</button></div><div class="row" style="gap:10px"><button class="btn" onclick="qshare()">Share</button><span class="mute" id="qh">Or press and hold the picture to save it.</span></div>`);qdraw()}
+function qset(k,v,el){QC[k]=v;el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el));qdraw()}
+function qdraw(){const q=S.quotes[QC.i];if(!q)return;const K=[['#f6d5d8','#a8574f'],['#dbe6d2','#4d6340'],['#f8ecc4','#7a6420'],['#e6def0','#5d4a7a']][QC.c],W=1080,H=QC.z?1920:1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+document.fonts.load("italic 500 60px 'Cormorant Garamond'").catch(()=>{}).then(()=>{const x=cv.getContext('2d');x.fillStyle=K[0];x.fillRect(0,0,W,H);x.fillStyle=K[1]+'22';[[120,140,90],[960,200,60],[900,H-160,110],[140,H-220,70]].forEach(a=>{x.beginPath();x.arc(a[0],a[1],a[2],0,7);x.fill()});
+x.fillStyle=K[1];x.textAlign='center';const fs=q.t.length>200?50:q.t.length>120?58:68;x.font=`italic 500 ${fs}px 'Cormorant Garamond',serif`;
+const mw=W-240,L=[];let ln='';q.t.split(/\s+/).forEach(w=>{const t=ln?ln+' '+w:w;if(x.measureText(t).width>mw&&ln){L.push(ln);ln=w}else ln=t});L.push(ln);
+const lh=fs*1.35,th=L.length*lh,y0=(H-th)/2+fs*.4;L.forEach((l,i)=>x.fillText(l,W/2,y0+i*lh));
+x.font="700 200px 'Cormorant Garamond',serif";x.globalAlpha=.35;x.fillText('“',W/2,y0-fs-10);x.globalAlpha=1;
+x.font="700 40px Nunito,sans-serif";if(q.b)x.fillText('— '+q.b,W/2,y0+th+50);x.font="600 28px Nunito,sans-serif";x.globalAlpha=.7;x.fillText('MOM THAT READS',W/2,H-80);
+const im=$('#qimg');if(im)im.src=cv.toDataURL('image/jpeg',.92);cv.toBlob(b=>QB=b,'image/jpeg',.92)})}
+function qshare(){if(!QB)return;const f=new File([QB],'quote.jpg',{type:'image/jpeg'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}}catch(e){}$('#qh').textContent='Sharing isn’t available here. Press and hold the picture to save it.'}
+const gl=()=>[...GN,...S.genres];
+function newG(d){const v=($('#gn').value||'').replace(/['"<>&]/g,'').trim().slice(0,24);if(!v)return;if(!gl().some(g=>g.toLowerCase()===v.toLowerCase()))S.genres.push(v);const g=gl().find(x=>x.toLowerCase()===v.toLowerCase());save();
+if(d){keep();cb.g=g;save();det(cb.id);render()}else{NG=g;$('#gch').innerHTML=gl().map(x=>`<button class="chip ${x===g?'on':''}" onclick="selG(this,'${x}')">${x}</button>`).join('');$('#gn').value=''}}
+function goCover(){$('#cover').classList.remove('go');$('#app').hidden=$('#nav').hidden=true;scrollTo(0,0)}
+SH.ticket=()=>`<path d="M6 14h36v7a4 4 0 0 0 0 8v7H6v-7a4 4 0 0 0 0-8z" fill="${Y}"/><path d="M31 14v22" stroke-dasharray="3 3"/><path d="M18 19l2 4.2 4.6.6-3.3 3.2.8 4.5-4.1-2.2-4.1 2.2.8-4.5-3.3-3.2 4.6-.6z" fill="${P}"/>`;
+/* book events */
+const dn=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);
+function cd(e){const a=dn(e.d),b=e.e?dn(e.e):a;return b<0?'Done':a>0?'In '+a+' day'+(a>1?'s':''):'Happening now'}
+function evc(e){const vb=e.bo.filter(x=>x.v).length,dt=new Date(e.d+'T12:00');return `<div class="tk" style="${(e.e||e.d)<today()?'opacity:.6':''}" onclick="evd(${e.id})"><div class="dt"><b>${dt.getDate()}</b><span>${dt.toLocaleDateString('en-GB',{month:'short'})}</span></div><div style="padding:12px 14px;flex:1;min-width:0"><b class="serif" style="font-size:20px">${esc(e.n)}</b><div class="mute">${e.p?esc(e.p)+' · ':''}${cd(e)}</div><div class="bar" style="margin-top:8px"><i style="width:${e.bo.length?vb/e.bo.length*100:0}%;background:var(--pink)"></i></div><div class="mute" style="font-size:12px;margin-top:4px">${vb}/${e.bo.length} booths visited</div></div></div>`}
+function evs(){closeS();V='events';render();scrollTo(0,0)}
+function evV(){const up=S.ev.filter(e=>(e.e||e.d)>=today()).sort((a,b)=>a.d<b.d?-1:1),pa=S.ev.filter(e=>(e.e||e.d)<today()).sort((a,b)=>a.d<b.d?1:-1);
+return `<header><h2>Book Events</h2><button class="btn s" onclick="addEv()">+ New event</button></header>${S.ev.length?'':`<div class="card" style="text-align:center">${ic('ticket',56)}<div class="mute" style="margin-top:8px">No events yet. Add the next book fair you want to hit, then list the booths you can’t miss.</div></div>`}${up.length?'<div class="mute" style="margin-bottom:8px">Coming up</div>'+up.map(evc).join(''):''}${pa.length?'<div class="mute" style="margin:14px 0 8px">Past</div>'+pa.map(evc).join(''):''}`}
+function addEv(){sheet(`<h3 style="font-size:24px">New book event</h3><input id="v1" placeholder="Event name"><div class="row" style="gap:10px"><div style="flex:1"><div class="mute">Starts</div><input id="v2" type="date" value="${today()}"></div><div style="flex:1"><div class="mute">Ends (optional)</div><input id="v3" type="date"></div></div><input id="v4" placeholder="Where? (venue / city)"><input id="v5" type="number" inputmode="decimal" placeholder="Budget RM (optional)"><button class="btn" onclick="saveEv()">Save event</button><button class="mute" onclick="evs()">Back</button>`)}
+function saveEv(){const n=$('#v1').value.trim();if(!n)return;S.ev.push({id:Date.now(),n,d:$('#v2').value||today(),e:$('#v3').value,p:$('#v4').value.trim(),bg:$('#v5').value,bo:[]});save();evs();pop()}
+function evd(id){const e=S.ev.find(x=>x.id==id);window.ce=e;
+sheet(`<div style="text-align:center">${ic('ticket',48)}<h3 style="font-size:26px">${esc(e.n)}</h3><div class="mute">${dd(e.d)}${e.e&&e.e!==e.d?' – '+dd(e.e):''}${e.p?' · '+esc(e.p):''}</div><span class="chip on" style="margin-top:8px">${cd(e)}</span>${e.bg?`<div class="mute" style="margin-top:6px">Budget RM${esc(e.bg)}</div>`:''}</div><h3 style="font-size:22px">Booths to visit</h3>${e.bo.map(x=>`<div class="wi ${x.v?'dn':''}"><button class="ck" onclick="bv(${x.id})">${x.v?'✓':''}</button><div style="flex:1"><div class="serif wt">${esc(x.t)}</div><div class="mute">${[x.no?'Booth '+esc(x.no):'',esc(x.nt)].filter(Boolean).join(' · ')}</div></div><button class="mute" onclick="bd2(${x.id})">✕</button></div>`).join('')||'<div class="mute">No booths yet. Add the stalls you can’t miss.</div>'}<div class="row" style="gap:10px"><input id="b1" placeholder="Booth / publisher"><input id="b2" placeholder="No." style="max-width:90px"></div><input id="b3" placeholder="What to hunt for? (optional)"><button class="btn" onclick="addBo()">+ Add booth</button><div class="row sp"><button class="btn s g" onclick="evs()">All events</button><button class="mute" onclick="S.ev=S.ev.filter(x=>x!=ce);save();evs()">Delete event</button></div>`)}
+function evr(){const t=$('#sb').scrollTop;evd(ce.id);$('#sb').scrollTop=t}
+function addBo(){const t=$('#b1').value.trim();if(!t)return;ce.bo.push({id:Date.now(),t,no:$('#b2').value.trim(),nt:$('#b3').value.trim(),v:0});save();evr()}
+function bv(id){const x=ce.bo.find(y=>y.id==id);x.v=!x.v;save();evr();if(x.v)pop()}
+function bd2(id){ce.bo=ce.bo.filter(y=>y.id!=id);save();evr()}
+
+// Shared access gate. This is a convenience gate, not strong DRM: a password
+// embedded in a client-side web app can be discovered by a technically skilled visitor.
+(()=>{
+ const ACCESS_PASSWORD='read121';
+ const gate=document.getElementById('accessGate');
+ const form=document.getElementById('accessForm');
+ const input=document.getElementById('accessPassword');
+ const error=document.getElementById('accessError');
+ const unlock=()=>{document.body.classList.remove('access-locked');gate.remove();};
+ if(sessionStorage.getItem('mtr_access_ok')==='1') unlock();
+ form.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(input.value===ACCESS_PASSWORD){sessionStorage.setItem('mtr_access_ok','1');unlock();}
+  else{error.textContent='That password doesn’t look right. Please try again.';input.select();}
+ });
+})();
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+}
+
+</script></body></html>
