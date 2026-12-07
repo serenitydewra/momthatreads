@@ -138,22 +138,7 @@ let S=null;try{S=JSON.parse(localStorage.getItem('mtr1'))}catch(e){}
 S=S||{name:'',goal:12,books:[{id:1,t:'Little Women',a:'Louisa May Alcott',p:449,r:280,st:'now',rate:0,rev:'',g:'Fiction'},{id:2,t:'Pride and Prejudice',a:'Jane Austen',p:432,r:0,st:'tbr',rate:0,rev:'',g:'Romance'},{id:3,t:'Anne of Green Gables',a:'L. M. Montgomery',p:320,r:320,st:'done',rate:5,rev:'Pure comfort. Anne is everything.',g:'Fiction',fd:today()}],log:{},quotes:[],mo:{}};
 S.buy=S.buy||[];S.notes=S.notes||[];S.chars=S.chars||[];S.kids=S.kids||[];S.genres=S.genres||[];S.ev=S.ev||[];S.books.filter(b=>b.st==='buy').forEach(b=>S.buy.push({id:b.id,t:b.t,n:b.a,d:0}));S.books=S.books.filter(b=>b.st!=='buy');
 let V='home',F='now',M=MO[0],tm=null,sec=0;
-let mtrUser=null, mtrSyncTimer=null, mtrAuthToken=null;
-try{
-  mtrAuthToken=localStorage.getItem('mtrAuthToken')||'';
-  // Restore the signed-in user after a page reload so edits on this device
-  // continue syncing to the same Cloudflare account.
-  if(mtrAuthToken){
-    const tokenPart=mtrAuthToken.split('.')[0];
-    const tokenPayload=JSON.parse(atob(tokenPart.replace(/-/g,'+').replace(/_/g,'/')));
-    if(tokenPayload.email && tokenPayload.exp && tokenPayload.exp*1000>Date.now()){
-      mtrUser={email:tokenPayload.email,name:''};
-    }else{
-      localStorage.removeItem('mtrAuthToken');
-      mtrAuthToken='';
-    }
-  }
-}catch(e){mtrUser=null;mtrAuthToken=''}
+let mtrUser=null, mtrSyncTimer=null, mtrAuthToken=localStorage.getItem('mtrAuthToken')||'';
 const MTR_API='https://long-base-f0e1mom-that-reads-api.serenitydira26.workers.dev';
 const MTR_GOOGLE_CLIENT_ID='1088985594800-msgkv52fesgh2haeilkgeksaqkr81c0q.apps.googleusercontent.com';
 const save=()=>{
@@ -180,15 +165,15 @@ async function mtrGoogleCredential(response){
     const auth=await fetch(MTR_API+'/api/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:response.credential})});
     if(!auth.ok)throw new Error('Google authentication failed ('+auth.status+'). Check API Worker settings.');
     const authPayload=await auth.json();
-    if(!authPayload.token)throw new Error('Login succeeded but no session token was returned.');
-    mtrAuthToken=authPayload.token;
-    try{localStorage.setItem('mtrAuthToken',mtrAuthToken)}catch(e){}
+    if(!authPayload.token)throw new Error('API did not return a login token.');
+    mtrAuthToken=authPayload.token;localStorage.setItem('mtrAuthToken',mtrAuthToken);
     const profile=JSON.parse(atob(response.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
     mtrUser={email:profile.email,name:profile.name||profile.given_name||''};
     const dataRes=await fetch(MTR_API+'/api/data',{headers:{'Authorization':'Bearer '+mtrAuthToken}});
     if(!dataRes.ok)throw new Error('Could not load cloud data ('+dataRes.status+').');
     const payload=await dataRes.json();
-    const cloud=payload.data;
+    let cloud=payload.data;
+    if(typeof cloud==='string'){try{cloud=JSON.parse(cloud)}catch(e){cloud=null}}
     if(cloud && typeof cloud==='object' && Object.keys(cloud).length){
       S=cloud;try{localStorage.setItem('mtr1',JSON.stringify(S))}catch(e){}
     }else{await mtrUpload()}
@@ -264,6 +249,33 @@ function setG(g){keep();cb.g=cb.g===g?'':g;save();det(cb.id);render()}
 
 function hq(i,e){S.quotes[i].h=!S.quotes[i].h;save();render();if(S.quotes[i].h)pop()}
 
+function mtrSwitchAccount(){
+  if(!confirm('Switch Google account? Your reading journal on this device will stay saved.'))return;
+  try{localStorage.setItem('mtr1',JSON.stringify(S));}catch(e){}
+  clearTimeout(mtrSyncTimer);
+  mtrUser=null;
+  mtrAuthToken='';
+  try{localStorage.removeItem('mtrAuthToken');}catch(e){}
+  if(window.google&&google.accounts&&google.accounts.id){
+    try{google.accounts.id.disableAutoSelect();}catch(e){}
+  }
+  closeS();
+  gLogin();
+}
+function mtrSignOut(){
+  if(!confirm('Sign out of Google on this device? Your reading journal will remain saved on this device.'))return;
+  try{localStorage.setItem('mtr1',JSON.stringify(S));}catch(e){}
+  clearTimeout(mtrSyncTimer);
+  mtrUser=null;
+  mtrAuthToken='';
+  try{localStorage.removeItem('mtrAuthToken');}catch(e){}
+  if(window.google&&google.accounts&&google.accounts.id){
+    try{google.accounts.id.disableAutoSelect();}catch(e){}
+  }
+  closeS();
+  mtrSyncStatus('Signed out. Your journal is still saved on this device.');
+  render();
+}
 function gLogin(){
   if(!mtrInitGoogle()){
     alert('Google sign-in belum siap. Tunggu beberapa saat dan tekan sekali lagi.');
@@ -282,6 +294,7 @@ function gLogin(){
   }catch(e){host.remove();alert('Google sign-in gagal dimuatkan: '+e.message)}
 }
 function setg(){sheet(`<h3 style="font-size:26px">Settings</h3>
+<div class="card" style="margin:0"><h3 style="font-size:21px">Google account & sync</h3><div class="mute" style="margin:5px 0 12px">${mtrUser?'Connected as '+esc(mtrUser.email):'Not connected to Google on this device'}</div><div class="row" style="flex-wrap:wrap"><button class="btn s" onclick="mtrSwitchAccount()">Switch Google account</button>${mtrUser?'<button class="btn s g" onclick="mtrSignOut()">Sign out</button>':'<button class="btn s g" onclick="closeS();gLogin()">Connect Google</button>'}</div><div class="mute" style="margin-top:9px">Your journal stays saved on this device when you sign out. To sync across devices, connect the same Google account on each one.</div></div>
 <details open><summary>${ic('book',22)} Quick guide</summary><ol><li>On Shelf, tap + Add book and pick To Be Read, Reading or Finished. The To buy tab is your wishlist.</li><li>Tap a spine to rate, review or move the book to another shelf.</li><li>Drag the page slider on Home, then tap Lock my page to bookmark where you stopped. Locking the last page moves it to Finished.</li><li>Sneaking a few minutes? Use the stolen-moment timer.</li><li>Save favourite lines in Quotes and set your yearly goal in Me.</li></ol></details>
 <details><summary>${ic('heart',22)} Add to Home Screen: iPhone</summary><ol><li>Open this link in Safari (not inside WhatsApp or Instagram).</li><li>Tap the Share button (square with an arrow) at the bottom.</li><li>Scroll down and tap Add to Home Screen.</li><li>Tap Add. Your Mom That Reads icon appears.</li></ol></details>
 <details><summary>${ic('star',22)} Add to Home Screen: Android</summary><ol><li>Open this link in Chrome.</li><li>Tap the ⋮ menu at the top right.</li><li>Tap Add to Home screen (or Install app).</li><li>Tap Add or Install to confirm.</li></ol></details>
