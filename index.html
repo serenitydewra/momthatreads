@@ -4,12 +4,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mom That Reads"><meta name="theme-color" content="#faf5ee">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <title>Mom That Reads</title>
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<meta name="application-name" content="Mom That Reads">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Nunito:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#faf5ee;--card:#fffdf9;--ink:#4a3428;--mute:#8d7a6c;--pink:#e3b5b0;--sage:#a9b99a;--butter:#f1dfa6;--line:#eadfd2;--slot:#f4ddcb;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='%23a8837a' stroke-opacity='.2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(-12 38 38)'%3E%3Crect x='24' y='20' width='28' height='36' rx='3'/%3E%3Cpath d='M30 20v36M38 30h9M38 36h7'/%3E%3C/g%3E%3Cg transform='translate(104 22) rotate(25)'%3E%3Cpath d='M0 30V0M0 22c-9 0-12-6-12-12 9 0 12 5 12 12zM0 12C0 4 6 0 14 1c0 8-5 12-14 11z'/%3E%3C/g%3E%3Cpath d='M120 118c-9-6-11-12-11-15a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 4-3 9-11 15z'/%3E%3Cpath d='M18 112c6-3 12-3 18 1 6-4 12-4 18-1v22c-6-3-12-3-18 1-6-4-12-4-18-1zM36 113v22'/%3E%3Ccircle cx='86' cy='80' r='2'/%3E%3Ccircle cx='142' cy='62' r='2'/%3E%3Ccircle cx='82' cy='142' r='2'/%3E%3C/svg%3E");box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -144,7 +138,7 @@ let S=null;try{S=JSON.parse(localStorage.getItem('mtr1'))}catch(e){}
 S=S||{name:'',goal:12,books:[{id:1,t:'Little Women',a:'Louisa May Alcott',p:449,r:280,st:'now',rate:0,rev:'',g:'Fiction'},{id:2,t:'Pride and Prejudice',a:'Jane Austen',p:432,r:0,st:'tbr',rate:0,rev:'',g:'Romance'},{id:3,t:'Anne of Green Gables',a:'L. M. Montgomery',p:320,r:320,st:'done',rate:5,rev:'Pure comfort. Anne is everything.',g:'Fiction',fd:today()}],log:{},quotes:[],mo:{}};
 S.buy=S.buy||[];S.notes=S.notes||[];S.chars=S.chars||[];S.kids=S.kids||[];S.genres=S.genres||[];S.ev=S.ev||[];S.books.filter(b=>b.st==='buy').forEach(b=>S.buy.push({id:b.id,t:b.t,n:b.a,d:0}));S.books=S.books.filter(b=>b.st!=='buy');
 let V='home',F='now',M=MO[0],tm=null,sec=0;
-let mtrUser=null, mtrSyncTimer=null;
+let mtrUser=null, mtrSyncTimer=null, mtrAuthToken=localStorage.getItem('mtrAuthToken')||'';
 const MTR_API='https://long-base-f0e1mom-that-reads-api.serenitydira26.workers.dev';
 const MTR_GOOGLE_CLIENT_ID='1088985594800-msgkv52fesgh2haeilkgeksaqkr81c0q.apps.googleusercontent.com';
 const save=()=>{
@@ -154,7 +148,7 @@ const save=()=>{
 async function mtrUpload(){
   if(!mtrUser)return;
   try{
-    const r=await fetch(MTR_API+'/api/data',{method:'PUT',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:S})});
+    const r=await fetch(MTR_API+'/api/data',{method:'PUT',headers:{'Content-Type':'application/json','Authorization':'Bearer '+mtrAuthToken},body:JSON.stringify({data:S})});
     if(!r.ok)throw new Error('Save failed ('+r.status+')');
     mtrSyncStatus('Synced ✓');
   }catch(e){mtrSyncStatus('Sync issue — '+e.message)}
@@ -168,14 +162,18 @@ function mtrSyncStatus(msg){
 async function mtrGoogleCredential(response){
   try{
     mtrSyncStatus('Signing in…');
-    const auth=await fetch(MTR_API+'/api/auth/google',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:response.credential})});
+    const auth=await fetch(MTR_API+'/api/auth/google',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential:response.credential})});
     if(!auth.ok)throw new Error('Google authentication failed ('+auth.status+'). Check API Worker settings.');
+    const authPayload=await auth.json();
+    if(!authPayload.token)throw new Error('API did not return a login token.');
+    mtrAuthToken=authPayload.token;localStorage.setItem('mtrAuthToken',mtrAuthToken);
     const profile=JSON.parse(atob(response.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
     mtrUser={email:profile.email,name:profile.name||profile.given_name||''};
-    const dataRes=await fetch(MTR_API+'/api/data',{credentials:'include'});
+    const dataRes=await fetch(MTR_API+'/api/data',{headers:{'Authorization':'Bearer '+mtrAuthToken}});
     if(!dataRes.ok)throw new Error('Could not load cloud data ('+dataRes.status+').');
     const payload=await dataRes.json();
-    const cloud=payload.data;
+    let cloud=payload.data;
+    if(typeof cloud==='string'){try{cloud=JSON.parse(cloud)}catch(e){cloud=null}}
     if(cloud && typeof cloud==='object' && Object.keys(cloud).length){
       S=cloud;try{localStorage.setItem('mtr1',JSON.stringify(S))}catch(e){}
     }else{await mtrUpload()}
@@ -406,6 +404,4 @@ function evr(){const t=$('#sb').scrollTop;evd(ce.id);$('#sb').scrollTop=t}
 function addBo(){const t=$('#b1').value.trim();if(!t)return;ce.bo.push({id:Date.now(),t,no:$('#b2').value.trim(),nt:$('#b3').value.trim(),v:0});save();evr()}
 function bv(id){const x=ce.bo.find(y=>y.id==id);x.v=!x.v;save();evr();if(x.v)pop()}
 function bd2(id){ce.bo=ce.bo.filter(y=>y.id!=id);save();evr()}
-</script><script>
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('PWA worker:',err)));}
 </script></body></html>
