@@ -139,6 +139,8 @@ S=S||{name:'',goal:12,books:[{id:1,t:'Little Women',a:'Louisa May Alcott',p:449,
 S.buy=S.buy||[];S.notes=S.notes||[];S.chars=S.chars||[];S.kids=S.kids||[];S.genres=S.genres||[];S.ev=S.ev||[];S.books.filter(b=>b.st==='buy').forEach(b=>S.buy.push({id:b.id,t:b.t,n:b.a,d:0}));S.books=S.books.filter(b=>b.st!=='buy');
 let V='home',F='now',M=MO[0],tm=null,sec=0;
 let mtrUser=null, mtrSyncTimer=null, mtrAuthToken=localStorage.getItem('mtrAuthToken')||'';
+try{mtrUser=JSON.parse(localStorage.getItem('mtrUser')||'null')}catch(e){mtrUser=null} 
+if(!mtrUser||!mtrUser.email)mtrUser=null;
 const MTR_API='https://long-base-f0e1mom-that-reads-api.serenitydira26.workers.dev';
 const MTR_GOOGLE_CLIENT_ID='1088985594800-msgkv52fesgh2haeilkgeksaqkr81c0q.apps.googleusercontent.com';
 const save=()=>{
@@ -167,8 +169,11 @@ async function mtrGoogleCredential(response){
     const authPayload=await auth.json();
     if(!authPayload.token)throw new Error('API did not return a login token.');
     mtrAuthToken=authPayload.token;localStorage.setItem('mtrAuthToken',mtrAuthToken);
-    const profile=JSON.parse(atob(response.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
-    mtrUser={email:profile.email,name:profile.name||profile.given_name||''};
+    let profile={};
+    try{profile=JSON.parse(atob(response.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch(e){}
+    mtrUser={email:authPayload.email||profile.email||'',name:profile.name||profile.given_name||''};
+    if(!mtrUser.email)throw new Error('Google account email was not returned by the API.');
+    localStorage.setItem('mtrUser',JSON.stringify(mtrUser));
     const dataRes=await fetch(MTR_API+'/api/data',{headers:{'Authorization':'Bearer '+mtrAuthToken}});
     if(!dataRes.ok)throw new Error('Could not load cloud data ('+dataRes.status+').');
     const payload=await dataRes.json();
@@ -177,6 +182,7 @@ async function mtrGoogleCredential(response){
     if(cloud && typeof cloud==='object' && Object.keys(cloud).length){
       S=cloud;try{localStorage.setItem('mtr1',JSON.stringify(S))}catch(e){}
     }else{await mtrUpload()}
+    const loginModal=document.getElementById('mtr-google-login-modal');if(loginModal)loginModal.remove();
     mtrSyncStatus('Signed in: '+mtrUser.email);
     render();
   }catch(e){mtrSyncStatus(e.message);alert(e.message)}
@@ -185,6 +191,28 @@ function mtrInitGoogle(){
   if(!window.google||!google.accounts||!google.accounts.id)return false;
   google.accounts.id.initialize({client_id:MTR_GOOGLE_CLIENT_ID,callback:mtrGoogleCredential,auto_select:false});
   return true;
+}
+async function mtrRestoreSession(){
+  if(!mtrAuthToken||!mtrUser||!mtrUser.email)return;
+  mtrSyncStatus('Restoring Google sync…');
+  try{
+    const r=await fetch(MTR_API+'/api/data',{headers:{'Authorization':'Bearer '+mtrAuthToken}});
+    if(r.status===401||r.status===403){
+      mtrAuthToken='';mtrUser=null;
+      try{localStorage.removeItem('mtrAuthToken');localStorage.removeItem('mtrUser')}catch(e){}
+      mtrSyncStatus('Google session expired. Please connect again.');
+      return;
+    }
+    if(!r.ok)throw new Error('Cloud data could not be checked ('+r.status+').');
+    const payload=await r.json();let cloud=payload.data;
+    if(typeof cloud==='string'){try{cloud=JSON.parse(cloud)}catch(e){cloud=null}}
+    if(cloud&&typeof cloud==='object'&&Object.keys(cloud).length){
+      S=cloud;
+      try{localStorage.setItem('mtr1',JSON.stringify(S))}catch(e){}
+      if(!$('#app').hidden)render();
+    }
+    mtrSyncStatus('Connected as '+mtrUser.email);
+  }catch(e){mtrSyncStatus('Sync check failed — '+e.message)}
 }
 for(let i=0;i<9;i++){const e=document.createElement('span');e.className='bk';e.innerHTML=ic('book',40,[P,G,Y,BL][i%4]);e.style.cssText=`left:${i*11+2}%;animation-duration:${14+i*2}s;animation-delay:-${i*3}s`;$('#bks').append(e)}
 function openApp(){S.name=$('#nm').value.trim()||S.name;save();$('#cover').classList.add('go');$('#app').hidden=$('#nav').hidden=false;render()}
@@ -255,7 +283,7 @@ function mtrSwitchAccount(){
   clearTimeout(mtrSyncTimer);
   mtrUser=null;
   mtrAuthToken='';
-  try{localStorage.removeItem('mtrAuthToken');}catch(e){}
+  try{localStorage.removeItem('mtrAuthToken');localStorage.removeItem('mtrUser');}catch(e){}
   if(window.google&&google.accounts&&google.accounts.id){
     try{google.accounts.id.disableAutoSelect();}catch(e){}
   }
@@ -268,7 +296,7 @@ function mtrSignOut(){
   clearTimeout(mtrSyncTimer);
   mtrUser=null;
   mtrAuthToken='';
-  try{localStorage.removeItem('mtrAuthToken');}catch(e){}
+  try{localStorage.removeItem('mtrAuthToken');localStorage.removeItem('mtrUser');}catch(e){}
   if(window.google&&google.accounts&&google.accounts.id){
     try{google.accounts.id.disableAutoSelect();}catch(e){}
   }
@@ -294,8 +322,64 @@ function gLogin(){
   }catch(e){host.remove();alert('Google sign-in gagal dimuatkan: '+e.message)}
 }
 function setg(){sheet(`<h3 style="font-size:26px">Settings</h3>
-<div class="card" style="margin:0"><h3 style="font-size:21px">Google account & sync</h3><div class="mute" style="margin:5px 0 12px">${mtrUser?'Connected as '+esc(mtrUser.email):'Not connected to Google on this device'}</div><div class="row" style="flex-wrap:wrap"><button class="btn s" onclick="mtrSwitchAccount()">Switch Google account</button>${mtrUser?'<button class="btn s g" onclick="mtrSignOut()">Sign out</button>':'<button class="btn s g" onclick="closeS();gLogin()">Connect Google</button>'}</div><div class="mute" style="margin-top:9px">Your journal stays saved on this device when you sign out. To sync across devices, connect the same Google account on each one.</div></div>
-<details open><summary>${ic('book',22)} Quick guide</summary><ol><li>On Shelf, tap + Add book and pick To Be Read, Reading or Finished. The To buy tab is your wishlist.</li><li>Tap a spine to rate, review or move the book to another shelf.</li><li>Drag the page slider on Home, then tap Lock my page to bookmark where you stopped. Locking the last page moves it to Finished.</li><li>Sneaking a few minutes? Use the stolen-moment timer.</li><li>Save favourite lines in Quotes and set your yearly goal in Me.</li></ol></details>
+<div class="card" style="margin:0"><h3 style="font-size:21px">Google account & sync</h3><div class="mute" style="margin:5px 0 12px">${mtrUser?'Connected as '+esc(mtrUser.email):'Not connected to Google on this device'}</div><div class="row" style="flex-wrap:wrap">${mtrUser?'':'<button class="btn s" onclick="closeS();gLogin()">Connect Google</button>'}<button class="btn s" onclick="mtrSwitchAccount()">Switch Google account</button><button class="btn s g" onclick="mtrSignOut()">Sign out</button></div><div class="mute" style="margin-top:9px">Your journal stays saved on this device when you sign out. To sync across devices, connect the same Google account on each one.</div></div>
+<details open><summary>${ic('book',22)} Simple user guide</summary>
+<div class="mute" style="margin:8px 0 12px">A little guide to help you make the most of Mom That Reads.</div>
+<h4 style="margin:12px 0 5px">1. Home</h4>
+<ul>
+<li>See your reading minutes, current streak and yearly book-goal progress.</li>
+<li>Use the Stolen-moment timer: choose where you are reading (Nap time, School run, Midnight feed, Bath time or Quiet coffee), then tap Start. Tap Done to save your reading time.</li>
+<li>Update your current book’s page number and tap Lock my page to save your bookmark. Reaching the final page moves the book to Finished.</li>
+<li>Explore Little extras: Pick my next book, Reading nook, Bedtime stories, Year in Books, Quote cards and Book Events.</li>
+</ul>
+<h4 style="margin:12px 0 5px">2. Shelf</h4>
+<ul>
+<li>Tap + Add book to add its title, author, page count, cover and genre. Choose To Be Read, Reading now or Finished.</li>
+<li>Use the tabs to view Reading, To Be Read, Finished and To buy (your book wishlist).</li>
+<li>Search by title or author, or filter your shelves by genre. You can add your own genre too.</li>
+<li>Tap a book to change its cover, genre or reading status, add a 1–5 star rating, save your review, or remove it.</li>
+<li>In To buy, add books you want, tick the ones you have bought, and move them to To Be Read.</li>
+</ul>
+<h4 style="margin:12px 0 5px">3. Log</h4>
+<ul>
+<li>Check your reading activity over the last five weeks, your day streak and total reading minutes.</li>
+<li>Use +10 min to add reading time manually.</li>
+<li>See which reading moment you use most often.</li>
+</ul>
+<h4 style="margin:12px 0 5px">4. Favs</h4>
+<ul>
+<li>Under Quotes, tap + Add to save favourite lines and the book they came from. Mark a quote as a favourite or delete it.</li>
+<li>Tap Card to create a shareable quote image. Choose Rose, Sage, Butter or Lilac, then Post or Story size.</li>
+<li>Switch to Characters to save favourite book characters, their photo, book title, your note and a heart rating.</li>
+</ul>
+<h4 style="margin:12px 0 5px">5. Events</h4>
+<ul>
+<li>Add a book fair or reading event with its date, venue and optional budget.</li>
+<li>Open an event to add publisher/booth names, booth numbers and notes about what you want to find.</li>
+<li>Tick booths as you visit them. Upcoming and past events are listed separately.</li>
+</ul>
+<h4 style="margin:12px 0 5px">6. Me</h4>
+<ul>
+<li>Set your yearly reading goal with the + and − buttons.</li>
+<li>Track books finished, pages read, average star rating, monthly reading and your favourite genres.</li>
+<li>Use Reading diary to save thoughts and reflections, and delete a note when you no longer need it.</li>
+</ul>
+<h4 style="margin:12px 0 5px">7. Little extras</h4>
+<ul>
+<li>Pick my next book randomly chooses from your To Be Read shelf.</li>
+<li>Reading nook gives you a 15, 25 or 45-minute quiet reading timer, with optional Rain, Fireplace or Waves sounds.</li>
+<li>Bedtime stories lets you log a story read aloud, who listened (optional), and your story-reading streak.</li>
+<li>Year in Books creates a tap-through recap of your reading year.</li>
+<li>Quote cards lets you make an image from a saved quote. Book Events helps you plan fairs and track booths.</li>
+</ul>
+<h4 style="margin:12px 0 5px">8. Google sync & settings</h4>
+<ul>
+<li>Open the gear icon, then connect Google. Use the same Google account on each device to access the same cloud journal.</li>
+<li>Use Switch Google account to change accounts, or Sign out to disconnect this device. Your journal remains saved locally on this device when you sign out.</li>
+<li>Use Light / dark to change the app appearance.</li>
+<li>Reset my data erases the journal saved on this device. Only use it if you really want to start over.</li>
+</ul>
+</details>
 <details><summary>${ic('heart',22)} Add to Home Screen: iPhone</summary><ol><li>Open this link in Safari (not inside WhatsApp or Instagram).</li><li>Tap the Share button (square with an arrow) at the bottom.</li><li>Scroll down and tap Add to Home Screen.</li><li>Tap Add. Your Mom That Reads icon appears.</li></ol></details>
 <details><summary>${ic('star',22)} Add to Home Screen: Android</summary><ol><li>Open this link in Chrome.</li><li>Tap the ⋮ menu at the top right.</li><li>Tap Add to Home screen (or Install app).</li><li>Tap Add or Install to confirm.</li></ol></details>
 <div class="row sp"><button class="btn s g" onclick="theme()">Light / dark</button><button class="mute" onclick="rst(this)">Reset my data</button></div>`)}
@@ -432,4 +516,5 @@ function evr(){const t=$('#sb').scrollTop;evd(ce.id);$('#sb').scrollTop=t}
 function addBo(){const t=$('#b1').value.trim();if(!t)return;ce.bo.push({id:Date.now(),t,no:$('#b2').value.trim(),nt:$('#b3').value.trim(),v:0});save();evr()}
 function bv(id){const x=ce.bo.find(y=>y.id==id);x.v=!x.v;save();evr();if(x.v)pop()}
 function bd2(id){ce.bo=ce.bo.filter(y=>y.id!=id);save();evr()}
+mtrRestoreSession();
 </script></body></html>
