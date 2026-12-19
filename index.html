@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <title>Mom That Reads</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Nunito:wght@400;600;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Nunito:wght@400;600;700&family=Caveat:wght@600&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#faf5ee;--card:#fffdf9;--ink:#4a3428;--mute:#8d7a6c;--pink:#e3b5b0;--sage:#a9b99a;--butter:#f1dfa6;--line:#eadfd2;--slot:#f4ddcb;--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160' fill='none' stroke='%23a8837a' stroke-opacity='.2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(-12 38 38)'%3E%3Crect x='24' y='20' width='28' height='36' rx='3'/%3E%3Cpath d='M30 20v36M38 30h9M38 36h7'/%3E%3C/g%3E%3Cg transform='translate(104 22) rotate(25)'%3E%3Cpath d='M0 30V0M0 22c-9 0-12-6-12-12 9 0 12 5 12 12zM0 12C0 4 6 0 14 1c0 8-5 12-14 11z'/%3E%3C/g%3E%3Cpath d='M120 118c-9-6-11-12-11-15a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 4-3 9-11 15z'/%3E%3Cpath d='M18 112c6-3 12-3 18 1 6-4 12-4 18-1v22c-6-3-12-3-18 1-6-4-12-4-18-1zM36 113v22'/%3E%3Ccircle cx='86' cy='80' r='2'/%3E%3Ccircle cx='142' cy='62' r='2'/%3E%3Ccircle cx='82' cy='142' r='2'/%3E%3C/svg%3E");box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241c18;--card:#2f2520;--ink:#f3e8dc;--mute:#b5a393;--line:#41342d;--slot:#3b2f29}}
@@ -268,7 +268,7 @@ function closeS(){$('#sheet').classList.remove('show');if(NK){nstop();try{NK.a&&
 function add(st){NI='';NG='';sheet(`<h3 style="font-size:24px">New book</h3><label class="up" for="a5"><span id="upl">${ic('book',34)}<div>Add cover</div></span></label><input type="file" accept="image/*" id="a5" hidden onchange="setNI(this)"><input id="a1" placeholder="Title"><input id="a2" placeholder="Author"><input id="a3" type="number" placeholder="Pages" inputmode="numeric"><div class="mute">Genre</div><div class="chips" id="gch">${gl().map(g=>`<button class="chip" onclick="selG(this,'${g}')">${g}</button>`).join('')}</div><div class="row" style="gap:8px"><input id="gn" placeholder="+ My own category"><button class="btn s" onclick="newG(0)">Add</button></div><select id="a4" onchange="dsel()"><option value="tbr">To Be Read</option><option value="now">Reading now</option><option value="done">Finished</option></select><div id="dwrap" style="display:none"><div class="mute" id="dl"></div><input id="a6" type="date"></div><button class="btn" onclick="saveB()">Add to shelf</button>`);if(st&&st!=='buy'){$('#a4').value=st;dsel()}}
 function saveB(){const t=$('#a1').value.trim();if(!t)return;S.books.push({id:Date.now(),t,a:$('#a2').value.trim(),p:+$('#a3').value||300,r:0,st:$('#a4').value,rate:0,rev:'',img:NI,g:NG,fd:$('#a4').value==='done'?($('#a6').value||today()):'',sd:$('#a4').value==='now'?($('#a6').value||today()):''});F=$('#a4').value;save();closeS();render()}
 function det(id){const b=S.books.find(x=>x.id==id);window.cb=b;
-sheet(`<label class="up" for="fi">${b.img?`<img src="${b.img}" alt="">`:`<span>${ic('book',34)}<div>Add cover</div></span>`}</label><input type="file" accept="image/*" id="fi" hidden onchange="chgI(this)"><div class="mute" style="text-align:center">tap the cover to change it</div><h3 style="font-size:26px">${esc(b.t)}</h3><div class="mute">${esc(b.a)} · ${b.p} pages</div>${stars(b.rate,'rate')}<div class="mute">Genre</div><div class="chips">${gl().map(g=>`<button class="chip ${b.g===g?'on':''}" onclick="setG('${g}')">${g}</button>`).join('')}</div><div class="row" style="gap:8px"><input id="gn" placeholder="+ My own category"><button class="btn s" onclick="newG(1)">Add</button></div>${b.st==='tbr'?'':`<div class="row" style="gap:10px"><div style="flex:1"><div class="mute">Started</div><input type="date" id="dsd" value="${b.sd||''}"></div>${b.st==='done'?`<div style="flex:1"><div class="mute">Finished</div><input type="date" id="dfd" value="${b.fd||''}"></div>`:''}</div>`}<textarea id="rv" rows="4" placeholder="Your thoughts, mama…">${esc(b.rev)}</textarea><div class="chips">${[['tbr','To Be Read'],['now','Reading'],['done','Finished ✓']].map(s=>`<button class="chip ${b.st===s[0]?'on':''}" onclick="stt('${s[0]}')">${s[1]}</button>`).join('')}</div><div class="row sp"><button class="btn" onclick="keep();save();closeS();render()">Save</button><button class="mute" onclick="S.books=S.books.filter(x=>x!=cb);save();closeS();render()">Remove</button></div>`)}
+sheet(`<label class="up" for="fi">${b.img?`<img src="${b.img}" alt="">`:`<span>${ic('book',34)}<div>Add cover</div></span>`}</label><input type="file" accept="image/*" id="fi" hidden onchange="chgI(this)"><div class="mute" style="text-align:center">tap the cover to change it</div><h3 style="font-size:26px">${esc(b.t)}</h3><div class="mute">${esc(b.a)} · ${b.p} pages</div><button class="btn" style="background:var(--butter);color:#4a3428;display:flex;justify-content:center;align-items:center;gap:8px" onclick="keep();save();rcpt(${b.id})">${ic('ticket',20)} Receipt card · share</button>${stars(b.rate,'rate')}<div class="mute">Genre</div><div class="chips">${gl().map(g=>`<button class="chip ${b.g===g?'on':''}" onclick="setG('${g}')">${g}</button>`).join('')}</div><div class="row" style="gap:8px"><input id="gn" placeholder="+ My own category"><button class="btn s" onclick="newG(1)">Add</button></div>${b.st==='tbr'?'':`<div class="row" style="gap:10px"><div style="flex:1"><div class="mute">Started</div><input type="date" id="dsd" value="${b.sd||''}"></div>${b.st==='done'?`<div style="flex:1"><div class="mute">Finished</div><input type="date" id="dfd" value="${b.fd||''}"></div>`:''}</div>`}<div class="mute">${b.st==='done'?'Review':'Description'} · shows on the receipt</div><textarea id="rv" rows="4" placeholder="${b.st==='done'?'My review…':'What is this book about?'}">${esc(b.rev)}</textarea><div class="chips">${[['tbr','To Be Read'],['now','Reading'],['done','Finished ✓']].map(s=>`<button class="chip ${b.st===s[0]?'on':''}" onclick="stt('${s[0]}')">${s[1]}</button>`).join('')}</div><div class="row sp"><button class="btn" onclick="keep();save();closeS();render()">Save</button><button class="mute" onclick="S.books=S.books.filter(x=>x!=cb);save();closeS();render()">Remove</button></div>`)}
 function rate(n){keep();cb.rate=n;save();det(cb.id)}
 function stt(s){keep();cb.st=s;if(s==='now'&&!cb.sd)cb.sd=today();if(s==='done'){cb.r=cb.p;cb.fd=today();pop()}save();det(cb.id);render()}
 function bl(){return `<datalist id="bl">${S.books.map(b=>`<option value="${esc(b.t)}">`).join('')}</datalist>`}
@@ -487,6 +487,122 @@ WI=0;wshow()}
 function wshow(){let e=$('#wr');if(!e){e=document.createElement('div');e.id='wr';e.onclick=ev=>{if(ev.target.closest('button'))return;if(ev.clientX<innerWidth/3)WI=Math.max(0,WI-1);else WI=Math.min(WS.length-1,WI+1);wshow()};document.body.append(e)}
 e.style.background=WS[WI][0];e.innerHTML=`<div class="wp">${WS.map((_,i)=>`<i class="${i<=WI?'on':''}"></i>`).join('')}</div><button class="wx" onclick="wclose(event)">✕</button><div class="wc">${WS[WI][1]}</div>`}
 function wclose(ev){ev.stopPropagation();const e=$('#wr');if(e)e.remove()}
+/* ===== receipt cards (auto from book data) ===== */
+const RCT={Classic:['#e5e2da','#f9f9f4','#1f1f1f','#8a8780','#1f1f1f'],Rose:['#f6d5d8','#fffafa','#5b3b3a','#a8837a','#e0a0a8'],Sage:['#dbe6d2','#fbfdf7','#3f5236','#7d8f70','#8fa883'],Butter:['#f8ecc4','#fffdf3','#5e4d17','#a08c4f','#e0b341'],Lilac:['#e6def0','#fcfaff','#4d3b6b','#8d7da8','#a898c4'],Sky:['#d6e6f4','#fafdff','#2f4a63','#6f8ba3','#7fa7cc'],Peach:['#fbdcc8','#fffaf5','#6a3f2b','#b0836a','#e8a07a'],Rainbow:['grad','#fffdfb','#4a3428','#8d7a6c','#e0a0a8']};
+const RCA={now:'Sage',tbr:'Lilac',done:'Rose'},RPC=['#f6c9cf','#f8e3a3','#b9d1b0','#c6d8ec','#d9cdea'];
+const RFL=['Cried','Couldn\'t stop','Laughed','Cozy','Inspired','Heartbroken','Slow burn','Comforting','Mind blown','Healing'],RFM=['Physical','Ebook','Audiobook','Digital · Legal Download','Library'];
+let RC={id:0,th:'Auto',z:0,q:1,v:1,qi:0,ed:0},RB=null,RU='',RK=0;
+const RF='"Courier Prime","Courier New",Courier,monospace';
+const rcQ=b=>{const k=(b.t||'').trim().toLowerCase();return (S.quotes||[]).filter(q=>(q.b||'').trim().toLowerCase()===k).sort((x,y)=>(y.h?1:0)-(x.h?1:0))};
+function rcSp(c,t,x,y,ls,al){const a=[...t],ws=a.map(ch=>c.measureText(ch).width+ls),w=ws.reduce((p,q)=>p+q,0)-ls;let px=al==='c'?x-w/2:al==='r'?x-w:x;c.textAlign='left';a.forEach((ch,i)=>{c.fillText(ch,px,y);px+=ws[i]});return w}
+function rcW(c,t,ls){return [...t].reduce((p,ch)=>p+c.measureText(ch).width+ls,0)-ls}
+function rcWrap(c,t,mw,ls,max){const L=[];let ln='';String(t||'').replace(/\s+/g,' ').trim().split(' ').filter(Boolean).forEach(w=>{const s=ln?ln+' '+w:w;if(rcW(c,s,ls)>mw&&ln){L.push(ln);ln=w}else ln=s});if(ln)L.push(ln);if(max&&L.length>max){L.length=max;let l=L[max-1];while(l.length&&rcW(c,l+'…',ls)>mw)l=l.slice(0,-1);L[max-1]=l.replace(/\s+$/,'')+'…'}return L}
+function rcRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function rcStar(c,cx,cy,r,fill){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;c.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}c.closePath();fill?c.fill():c.stroke()}
+function rcPaper(b,im,T,rb){
+const W=900,cv=document.createElement('canvas');cv.width=W;cv.height=2800;const c=cv.getContext('2d');
+const PA=T[1],INK=T[2],MU=T[3],AC=T[4],st=b.st,X0=60,X1=840,CX=450,F=rcFields(b);
+c.fillStyle=PA;c.fillRect(0,0,W,2800);
+const dd2=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),dif=(a,z)=>Math.round((new Date(z+'T12:00')-new Date(a+'T12:00'))/864e5);
+const line=(yy,hv)=>{c.save();c.strokeStyle=hv?INK:MU;c.lineWidth=hv?7:2;c.setLineDash(hv?[22,12]:[9,7]);c.beginPath();c.moveTo(X0,yy);c.lineTo(X1,yy);c.stroke();c.restore()};
+if(rb){const w=(W-120)/5;RPC.forEach((k,i)=>{c.fillStyle=k;c.fillRect(60+i*w,30,w,10)})}
+const nm=(S.name||'me').toUpperCase(),dtc=st==='done'?(b.fd||today()):st==='now'?(b.sd||today()):today();
+c.fillStyle=INK;c.font=`400 24px ${RF}`;rcSp(c,F.hdr,CX,70,8,'c');
+c.font=`700 76px ${RF}`;rcSp(c,F.big,CX,158,8,'c');
+c.font=`400 24px ${RF}`;c.fillStyle=INK;rcSp(c,F.sub,CX,208,6,'c');
+c.fillStyle=MU;c.font=`400 22px ${RF}`;rcSp(c,F.code,CX,268,5,'c');
+line(312,1);
+/* book block */
+const top=342,CW=210,CH=300;
+c.fillStyle=CL[b.id%6];c.fillRect(X0,top,CW,CH);
+if(im){const r=Math.max(CW/im.width,CH/im.height),w=im.width*r,h=im.height*r;c.save();c.beginPath();c.rect(X0,top,CW,CH);c.clip();c.drawImage(im,X0+(CW-w)/2,top+(CH-h)/2,w,h);c.restore()}
+else{c.fillStyle='#3b2a20';c.font=`700 32px 'Cormorant Garamond',Georgia,serif`;const L=rcWrap(c,b.t,CW-36,0,6);L.forEach((l,i)=>{c.textAlign='center';c.fillText(l,X0+CW/2,top+CH/2-(L.length-1)*20+i*40)})}
+c.strokeStyle=INK;c.lineWidth=5;c.setLineDash([]);c.strokeRect(X0-2.5,top-2.5,CW+5,CH+5);
+const RX=305,RW=X1-RX;let ty=top+38;
+c.fillStyle=INK;c.font=`700 38px ${RF}`;rcWrap(c,F.title,RW,2,2).forEach(l=>{rcSp(c,l,RX,ty,2,'l');ty+=48});
+c.fillStyle=MU;c.font=`400 26px ${RF}`;const au=rcWrap(c,F.author,RW,2,1)[0];if(au){rcSp(c,au,RX,ty-2,2,'l')}ty+=40;
+if(st==='done'){c.fillStyle=AC;c.strokeStyle=MU;c.lineWidth=2;for(let i=0;i<5;i++){const cx=RX+24+i*50,cy=ty+14;if(i<(b.rate||0)){c.fillStyle=AC;rcStar(c,cx,cy,23,1)}else{c.globalAlpha=.5;rcStar(c,cx,cy,22,0);c.globalAlpha=1}}}
+else if(st==='now'){const pc=Math.min(1,(b.r||0)/Math.max(1,b.p));c.fillStyle=INK+'22';rcRR(c,RX,ty-6,RW,20,10);c.fill();if(pc>0){c.fillStyle=AC;rcRR(c,RX,ty-6,Math.max(20,RW*pc),20,10);c.fill()}c.fillStyle=INK;c.font=`700 24px ${RF}`;rcSp(c,'p.'+(b.r||0)+' / '+b.p+' · '+Math.round(pc*100)+'%',RX,ty+40,2,'l')}
+else{c.fillStyle=INK;c.font=`700 24px ${RF}`;rcSp(c,(b.g?b.g.toUpperCase()+' · ':'')+b.p+' PAGES',RX,ty+10,2,'l')}
+/* stamp */
+{const tx=F.stamp;c.font=`700 30px ${RF}`;const sw=rcW(c,tx,6)+56;c.save();c.translate(RX+sw/2+4,top+CH-40);c.rotate(-.05);c.strokeStyle=AC;c.fillStyle=AC;c.lineWidth=6;c.strokeRect(-sw/2,-32,sw,64);rcSp(c,tx,0,11,6,'c');c.restore()}
+/* rows */
+let y=top+CH+24;line(y,0);
+const R=F.rows.filter(r=>!r.off&&r.v).map(r=>[r.l,r.v]).concat(F.custom.filter(x=>x.l||x.v).map(x=>[x.l||'',x.v||'']));
+y+=56;R.forEach(r=>{c.font=`400 26px ${RF}`;c.fillStyle=MU;rcSp(c,r[0],X0,y,5,'l');c.font=`700 26px ${RF}`;c.fillStyle=INK;rcSp(c,r[1],X1,y,1,'r');y+=49});y-=20;
+const sec=(lab,fn)=>{line(y,0);y+=56;c.font=`400 22px ${RF}`;c.fillStyle=MU;rcSp(c,lab,X0,y,7,'l');y+=26;fn();y+=18};
+if(st==='done'&&b.fl&&b.fl.length)sec(F.hfl,()=>{c.font=`700 28px ${RF}`;let px=X0;b.fl.forEach((f,i)=>{const t='['+f.toUpperCase()+']',w=rcW(c,t,2)+28;if(px+w>X1){px=X0;y+=62}c.fillStyle=rb?RPC[i%5]:AC+'55';rcRR(c,px,y,w,50,12);c.fill();c.fillStyle=INK;rcSp(c,t,px+14,y+35,2,'l');px+=w+12});y+=58});
+const qs=rcQ(b),q=qs.length?qs[RC.qi%qs.length]:null;
+if(st==='done'&&RC.q&&q)sec(F.hq,()=>{c.font=`italic 400 30px ${RF}`;const L=rcWrap(c,'“'+q.t+'”',X1-X0-40,1.5,6);c.fillStyle=AC;c.fillRect(X0,y+4,5,L.length*44+4);c.fillStyle=INK;c.globalAlpha=.75;L.forEach((l,i)=>rcSp(c,l,X0+30,y+34+i*44,1.5,'l'));c.globalAlpha=1;y+=L.length*44+8});
+const txt=(b.rev||'').trim();
+if(txt&&(st!=='done'||RC.v))sec(F.hv,()=>{c.font=`400 28px ${RF}`;const L=rcWrap(c,txt,X1-X0,1,st==='done'?9:8);c.fillStyle=INK;L.forEach((l,i)=>rcSp(c,l,X0,y+32+i*42,1,'l'));y+=L.length*42+8});
+y+=10;line(y,1);y+=36;
+/* barcode */
+{let s=0;const sd=(b.t+b.id).split('').reduce((p,ch)=>(p*31+ch.charCodeAt(0))>>>0,7),rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=s^(s>>>15);t=Math.imul(t,1|s);return((t^(t>>>7))>>>0)/4294967296};s=sd;let x=85,on=1;c.fillStyle=INK;while(x<815){const w=[2,3,4,6][Math.floor(rnd()*4)];if(on)c.fillRect(x,y,w,130);x+=w;on=!on}}
+y+=190;c.fillStyle=INK;c.font=`700 28px ${RF}`;rcSp(c,F.thanks,CX,y,8,'c');
+y+=48;c.fillStyle=MU;c.font=`400 22px ${RF}`;rcSp(c,F.foot,CX,y,4,'c');
+const H=y+64;
+c.globalCompositeOperation='destination-in';c.fillStyle='#000';c.beginPath();c.moveTo(0,22);for(let i=0;i<30;i++){c.lineTo(i*30+15,0);c.lineTo((i+1)*30,22)}c.lineTo(W,H-22);for(let i=30;i>0;i--){c.lineTo(i*30-15,H);c.lineTo((i-1)*30,H-22)}c.closePath();c.fill();
+return {cv,H}}
+
+function rcFields(b){const st=b.st,o=b.rc||{},t=o.t||{},ro=o.r||{};
+const dd2=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),dif=(a,z)=>Math.round((new Date(z+'T12:00')-new Date(a+'T12:00'))/864e5);
+const dtc=st==='done'?(b.fd||today()):st==='now'?(b.sd||today()):today(),cd=dtc.slice(5,7)+dtc.slice(8,10)+dtc.slice(0,4),dys=b.sd?Math.max(1,dif(b.sd,st==='done'?(b.fd||today()):today())+1):0;
+const A={hdr:'★ READ BY '+(S.name||'me').toUpperCase()+' ★',big:{now:'READING',tbr:'TO BE READ',done:'FINISHED'}[st],sub:{now:'RECEIPT OF A READ IN PROGRESS',tbr:'RECEIPT OF A FUTURE READ',done:'RECEIPT OF A READ'}[st],code:'B'+cd+' · '+{now:'NOW READING',tbr:'ON MY LIST',done:'FIRST READ'}[st],title:b.t||'',author:b.a||'',stamp:{now:'READING NOW',tbr:'TO BE READ',done:'FINISHED'}[st],hfl:'HOW IT FELT',hq:'FAVORITE QUOTE',hv:st==='done'?'MY REVIEW':'WHAT IT\'S ABOUT',thanks:{now:'HAPPY READING',tbr:'SOON, I PROMISE',done:'THANK YOU FOR READING'}[st],foot:{now:'** don\'t forget your bookmark **',tbr:'** waiting patiently on my shelf **',done:'** see you at the next book **'}[st]};
+const F={A};Object.keys(A).forEach(k=>F[k]=(t[k]||'').trim()||A[k]);
+const C=[];
+if(st==='done')C.push(['started','STARTED',b.sd?dd2(b.sd):''],['finished','FINISHED',dd2(b.fd||today())],['days','DAYS',dys?''+dys:''],['pages','PAGES',''+b.p],['pace','PACE',dys?Math.round(b.p/dys)+' pages/day':''],['hours','HOURS OF READING','']);
+else if(st==='now')C.push(['started','STARTED',dd2(b.sd||today())],['days','DAYS SO FAR',dys?''+dys:''],['pages','PAGES',''+b.p],['onpage','ON PAGE',b.r>0?''+b.r:''],['pace','PACE',b.r>0&&dys?Math.round(b.r/dys)+' pages/day':''],['left','PAGES LEFT',Math.max(0,b.p-(b.r||0))+' pages'],['hours','HOURS OF READING','']);
+else C.push(['pages','PAGES',''+b.p],['added','ADDED',b.id>1e12?dd2(new Date(b.id-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)):''],['est','EST. READ','~'+Math.max(1,Math.round(b.p/40))+' hrs'],['hours','HOURS OF READING','']);
+C.push(['genre','GENRE',st==='tbr'?'':(b.g||'')],['format','FORMAT',b.fm||'']);
+F.rows=C.map(([k,l,v])=>{const q=ro[k]||{};return {k,l:(q.l||'').trim()||l,l0:l,a:v,v:(q.v||'').trim()||v,off:!!q.off}});
+F.custom=o.x||[];return F}
+let RT2=0;
+function rce(k,key,v){const b=cb;b.rc=b.rc||{};if(k==='t'){b.rc.t=b.rc.t||{};b.rc.t[key]=v}else{b.rc.r=b.rc.r||{};const q=b.rc.r[key]=b.rc.r[key]||{};if(k==='rl')q.l=v;else if(k==='rv')q.v=v;else if(k==='off'){q.off=!q.off;const e=document.getElementById('roff_'+key);if(e){e.textContent=q.off?'Show':'Hide';e.classList.toggle('on',q.off)}}}
+save();clearTimeout(RT2);RT2=setTimeout(rdraw,250)}
+function rcx(i,k,v){const b=cb;b.rc=b.rc||{};b.rc.x=b.rc.x||[];b.rc.x[i][k]=v;save();clearTimeout(RT2);RT2=setTimeout(rdraw,250)}
+function rcxA(){const b=cb;b.rc=b.rc||{};b.rc.x=b.rc.x||[];b.rc.x.push({l:'',v:''});save();rcKeep()}
+function rcxD(i){cb.rc.x.splice(i,1);save();rcKeep()}
+function rcRst(){if(cb.rc){delete cb.rc;save()}rcKeep()}
+function rcKeep(){const t=$('#sb').scrollTop;rcpt(cb.id);$('#sb').scrollTop=t}
+function rcEd(b){const F=rcFields(b),o=b.rc||{},t=o.t||{},I=(h,v,ph,fn)=>`<input value="${esc(v)}" placeholder="${esc(ph)}" oninput="${fn}" style="padding:8px 10px;font-size:13px;min-width:0">`;
+const T=[['hdr','Top line'],['big','Big title'],['sub','Subtitle'],['code','Code line'],['title','Book title'],['author','Author'],['stamp','Stamp'],['hfl','Feelings heading'],['hq','Quote heading'],['hv','Review heading'],['thanks','Bottom line'],['foot','Small line']];
+return `<details ${RC.ed?'open':''} ontoggle="RC.ed=this.open" style="display:grid;gap:8px"><summary class="btn g s" style="list-style:none;text-align:center">Edit text on the card</summary>
+<div class="mute">Leave a box empty to use the automatic text.</div>
+${T.map(([k,l])=>`<div><div class="mute" style="font-size:11px">${l}</div>${I(0,t[k]||'',F.A[k],`rce('t','${k}',this.value)`)}</div>`).join('')}
+<div class="mute" style="margin-top:6px">Lines (name on the left, value on the right)</div>
+${F.rows.map(r=>`<div class="row" style="gap:6px">${I(0,(o.r&&o.r[r.k]&&o.r[r.k].l)||'',r.l0,`rce('rl','${r.k}',this.value)`)}${I(0,(o.r&&o.r[r.k]&&o.r[r.k].v)||'',r.a||'type here',`rce('rv','${r.k}',this.value)`)}<button class="chip ${r.off?'on':''}" id="roff_${r.k}" onclick="rce('off','${r.k}')">${r.off?'Show':'Hide'}</button></div>`).join('')}
+${(o.x||[]).map((x,i)=>`<div class="row" style="gap:6px">${I(0,x.l,'Label',`rcx(${i},'l',this.value)`)}${I(0,x.v,'Value',`rcx(${i},'v',this.value)`)}<button class="chip" onclick="rcxD(${i})">×</button></div>`).join('')}
+<div class="row" style="gap:8px"><button class="btn s g" onclick="rcxA()">+ Add line</button><button class="mute" onclick="rcRst()">Reset all text</button></div></details>`}
+async function rdraw(){
+const b=S.books.find(x=>x.id==RC.id);if(!b)return;const tk=++RK;
+try{await Promise.all(["700 30px 'Courier Prime'","400 30px 'Courier Prime'","italic 400 30px 'Courier Prime'","700 30px 'Cormorant Garamond'"].map(f=>document.fonts.load(f)))}catch(e){}
+let im=null;if(b.img)im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=b.img});
+if(tk!==RK)return;
+const nmT=RC.th==='Auto'?RCA[b.st]:RC.th,T=RCT[nmT]||RCT.Rose,rb=nmT==='Rainbow',p=rcPaper(b,im,T,rb);
+const Wf=1080,Hf=RC.z?1920:1350,fc=document.createElement('canvas');fc.width=Wf;fc.height=Hf;const x=fc.getContext('2d');
+if(T[0]==='grad'){const g=x.createLinearGradient(0,0,Wf*.6,Hf);RPC.forEach((k,i)=>g.addColorStop(i/4,k));x.fillStyle=g}else x.fillStyle=T[0];x.fillRect(0,0,Wf,Hf);
+x.fillStyle=T[2]+'0d';[[110,150,90],[980,230,60],[950,Hf-150,110],[120,Hf-230,70]].forEach(a=>{x.beginPath();x.arc(a[0],a[1],a[2],0,7);x.fill()});
+const s=Math.min(1,(Hf-120)/p.H,(Wf-80)/900),px=(Wf-900*s)/2,py=(Hf-p.H*s)/2;
+x.save();x.shadowColor='rgba(0,0,0,.16)';x.shadowBlur=40;x.shadowOffsetY=12;x.drawImage(p.cv,0,0,900,p.H,px,py,900*s,p.H*s);x.restore();
+fc.toBlob(bl=>{if(tk!==RK||!bl)return;RB=bl;if(RU)URL.revokeObjectURL(RU);RU=URL.createObjectURL(bl);const e=$('#rimg');if(e)e.src=RU},'image/png')}
+function rcpt(id){const b=S.books.find(x=>x.id==id);if(!b)return;window.cb=b;if(RC.id!==id){RC.qi=0}RC.id=id;RC.th=S.rth||'Auto';RC.z=S.rz||0;
+const dot=k=>{const t=k==='Auto'?RCT[RCA[b.st]]:RCT[k],c=t[0]==='grad'?'linear-gradient(135deg,#f6c9cf,#f8e3a3,#b9d1b0,#c6d8ec)':t[0];return `<span style="width:12px;height:12px;border-radius:50%;background:${c};border:1px solid #0002;display:inline-block"></span>`};
+const qn=rcQ(b).length,dn=b.st==='done';
+sheet(`<div class="row sp"><button class="mute" onclick="det(${b.id})">‹ Back</button><h3 style="font-size:24px">Receipt card</h3><span style="width:44px"></span></div>
+<img id="rimg" alt="Receipt" style="width:100%;max-height:54vh;object-fit:contain;border-radius:14px;background:var(--line);min-height:180px">
+<div class="mute">Colour</div><div class="chips">${['Auto',...Object.keys(RCT)].map(k=>`<button class="chip ${RC.th===k?'on':''}" onclick="rset('th','${k}',this)">${dot(k)}${k}</button>`).join('')}</div>
+<div class="mute">Size</div><div class="chips"><button class="chip ${RC.z?'':'on'}" onclick="rset('z',0,this)">Post 4:5</button><button class="chip ${RC.z?'on':''}" onclick="rset('z',1,this)">Story 9:16</button></div>
+${dn?`<div class="mute">How it felt</div><div class="chips">${RFL.map((f,i)=>`<button class="chip ${(b.fl||[]).includes(f)?'on':''}" onclick="rtog('fl',${i},this)">${f}</button>`).join('')}</div>`:''}
+<div class="mute">Format</div><div class="chips">${RFM.map((f,i)=>`<button class="chip ${b.fm===f?'on':''}" onclick="rtog('fm',${i},this)">${f}</button>`).join('')}</div>
+${dn?`<div class="mute">Show on card</div><div class="chips"><button class="chip ${RC.q?'on':''}" onclick="rflag('q',this)">Favourite quote</button><button class="chip ${RC.v?'on':''}" onclick="rflag('v',this)">My review</button>${qn>1?`<button class="chip" onclick="RC.qi++;rdraw()">Next quote ↻</button>`:''}</div>${qn?'':`<div class="mute">Tip: save a line under Favs with this book's title and it appears here by itself.</div>`}`:`<div class="mute">The text on the card is the description you wrote in this book's page.</div>`}
+${rcEd(b)}
+<div class="row" style="gap:10px"><button class="btn" onclick="rshare()">Share</button><button class="btn g" onclick="rsave()">Save image</button><span class="mute" id="rh"></span></div>`);rdraw()}
+function rset(k,v,el){RC[k]=v;if(k==='th')S.rth=v;if(k==='z')S.rz=v;save();el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el));rdraw()}
+function rflag(k,el){RC[k]=RC[k]?0:1;el.classList.toggle('on',!!RC[k]);rdraw()}
+function rtog(k,i,el){const b=cb;if(k==='fl'){const f=RFL[i];b.fl=b.fl||[];const j=b.fl.indexOf(f);if(j<0)b.fl.push(f);else b.fl.splice(j,1);el.classList.toggle('on',j<0)}else{const f=RFM[i];b.fm=b.fm===f?'':f;el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el&&!!b.fm))}save();rdraw()}
+function rsave(){if(!RB)return;const a=document.createElement('a');a.href=RU;a.download=(cb.t||'book').replace(/[^\w]+/g,'-').slice(0,30)+'-receipt.png';document.body.appendChild(a);a.click();a.remove();const h=$('#rh');if(h)h.textContent='Saved. Press and hold the picture if it does not appear.'}
+function rshare(){if(!RB)return;const f=new File([RB],(cb.t||'book').replace(/[^\w]+/g,'-').slice(0,30)+'-receipt.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}}catch(e){}rsave()}
 /* quote cards */
 function qcard(i){QC={i,c:0,z:0};sheet(`<h3 style="font-size:24px">Quote card</h3><img id="qimg" style="width:100%;max-height:52vh;object-fit:contain;border-radius:14px" alt=""><div class="chips">${['Rose','Sage','Butter','Lilac'].map((n,j)=>`<button class="chip ${j?'':'on'}" onclick="qset('c',${j},this)">${n}</button>`).join('')}</div><div class="chips"><button class="chip on" onclick="qset('z',0,this)">Post</button><button class="chip" onclick="qset('z',1,this)">Story</button></div><div class="row" style="gap:10px"><button class="btn" onclick="qshare()">Share</button><span class="mute" id="qh">Or press and hold the picture to save it.</span></div>`);qdraw()}
 function qset(k,v,el){QC[k]=v;el.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===el));qdraw()}
